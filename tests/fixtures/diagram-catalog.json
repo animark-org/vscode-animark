@@ -1,0 +1,162 @@
+[
+  {
+    "id": "flowchart",
+    "skeleton": "flowchart\ntitle 示例流程\n\nnode start : 开始 { shape: pill }\nnode work : 处理\nnode done : 结束 { shape: pill }\n\nstart -> work\nwork -> done"
+  },
+  {
+    "id": "sequence",
+    "skeleton": "sequence\ntitle 示例时序\n\nactor User : 用户\nactor Api : 服务端\n\nUser -> Api : 请求\nApi -> User : 响应"
+  },
+  {
+    "id": "state",
+    "skeleton": "state\ntitle 示例状态机\n\nnode idle : 空闲\nnode running : 运行中\n\nidle -> running : 启动\nrunning -> idle : 停止"
+  },
+  {
+    "id": "pipeline",
+    "skeleton": "pipeline\ntitle 示例流水线\n\nnode build : 构建 { layer: 1 }\nnode test : 测试 { layer: 2 }\nnode deploy : 发布 { layer: 3 }\n\nbuild -> test\ntest -> deploy"
+  },
+  {
+    "id": "journey",
+    "skeleton": "journey\ntitle 示例旅程\n\nnode discover : 发现产品 { layer: 1 }\nnode buy : 下单购买 { layer: 2 }\n\ndiscover -> buy"
+  },
+  {
+    "id": "decision",
+    "skeleton": "decision\ntitle 示例决策\n\nnode start : 收到请求 { shape: pill }\nnode check : 是否合法? { shape: diamond }\nnode ok : 处理\nnode reject : 拒绝\n\nstart -> check\ncheck -> ok : 是\ncheck -> reject : 否"
+  },
+  {
+    "id": "swimlane",
+    "skeleton": "swimlane\ntitle 示例泳道\n\nbox lane_a : 前台 {\n    node a1 : 提交申请\n}\nbox lane_b : 后台 {\n    node b1 : 审核\n}\n\na1 -> b1"
+  },
+  {
+    "id": "kanban",
+    "skeleton": "kanban\ntitle 示例看板\n\ncolumn todo : Todo {\n    card c1 : 编写文档\n}\ncolumn doing : Doing {\n    card c2 : 开发功能\n}"
+  },
+  {
+    "id": "dependency",
+    "skeleton": "dependency\ntitle 示例依赖\n\nnode web : Web { layer: 1 }\nnode api : API { layer: 2 }\nnode db : DB { layer: 3 }\n\nweb -> api\napi -> db"
+  },
+  {
+    "id": "class",
+    "skeleton": "class\ntitle 示例类图\n\nclass Animal {\n    +name: string\n    +speak(): void\n}\nclass Dog {\n    +fetch(): void\n}\n\nDog --|> Animal"
+  },
+  {
+    "id": "er",
+    "skeleton": "er\ntitle 示例 ER\n\nnode User : 用户 {\n    string id PK\n    string name\n}\nnode Order : 订单 {\n    string id PK\n    string user_id FK\n}\n\nUser ||--o{ Order : places"
+  },
+  {
+    "id": "deployment",
+    "skeleton": "deployment\ntitle 示例部署\n\nnode user : 用户 { shape: circle }\nnode lb : 负载均衡\nnode app : 应用服务\n\nuser -> lb\nlb -> app"
+  },
+  {
+    "id": "component",
+    "skeleton": "component\ntitle 示例组件\n\nnode controller : Controller\nnode service : Service\nnode repo : Repository\n\ncontroller -> service\nservice -> repo"
+  },
+  {
+    "id": "usecase",
+    "skeleton": "usecase\ntitle 示例用例\n\nactor User : 用户\nusecase Login : 登录\n\nUser -> Login"
+  },
+  {
+    "id": "package",
+    "skeleton": "package\ntitle 示例包图\n\nnode core : core\nnode utils : utils\n\ncore -> utils"
+  },
+  {
+    "id": "mindmap",
+    "skeleton": "mindmap\ntitle 示例脑图\n\nroot : 主题\n    a : 分支 A\n        a1 : 子项 A1\n    b : 分支 B"
+  },
+  {
+    "id": "wbs",
+    "skeleton": "wbs\ntitle 示例 WBS\n\nproject : 1.0 项目\n    init : 1.1 启动\n    build : 1.2 实施"
+  },
+  {
+    "id": "org",
+    "skeleton": "org\ntitle 示例组织\n\nnode ceo : CEO { layer: 1 }\nnode cto : CTO { layer: 2 }\nnode cfo : CFO { layer: 2 }\n\nceo -> cto\nceo -> cfo"
+  },
+  {
+    "id": "tree",
+    "skeleton": "tree\ntitle 示例树\n\nroot 根节点\n    child1 : 子节点 1\n    child2 : 子节点 2"
+  },
+  {
+    "id": "fishbone",
+    "skeleton": "fishbone\ntitle 示例鱼骨图\n\nroot : 问题现象\n    man : 人员\n        m1 : 培训不足\n    machine : 设备\n        e1 : 老化"
+  },
+  {
+    "id": "gantt",
+    "skeleton": "gantt\ntitle 示例排期\n\nbox phase1 : 阶段一 {\n    t1 : 需求分析, 2026-06-01, 5d\n    t2 : 开发, after t1, 10d\n}"
+  },
+  {
+    "id": "requirement",
+    "skeleton": "requirement\ntitle 示例需求\n\nrequirement req1 : 系统必须在 1 秒内响应。 {\n    id: REQ-1, risk: High, verifyMethod: Test\n}\nrequirement req2 : 系统必须支持 1000 并发。 {\n    id: REQ-2, risk: Medium, verifyMethod: Test\n}\n\nreq1 -> req2"
+  },
+  {
+    "id": "block",
+    "skeleton": "block\ntitle 示例区块\n\nconfig { columns: 2 }\n\nnode a : 模块 A\nnode b : 模块 B\n\na -> b"
+  },
+  {
+    "id": "ibd",
+    "skeleton": "ibd\ntitle 示例 IBD\n\nbox sensor : 传感器 {\n    node s_out : OUT { shape: port }\n}\nbox ctrl : 控制器 {\n    node c_in : IN { shape: port }\n}\n\ns_out -> c_in : 数据"
+  },
+  {
+    "id": "parametric",
+    "skeleton": "parametric\ntitle 示例参数图\n\nnode v : 速度v { shape: value }\nnode t : 时间t { shape: value }\nnode d : 距离d { shape: value }\n\nv -> d\nt -> d"
+  },
+  {
+    "id": "contextmap",
+    "skeleton": "contextmap\ntitle 示例上下文映射\n\ncontext order : 订单上下文 { domainType: core, team: 交易团队, subtitle: 下单与订单流转 }\ncontext payment : 支付上下文 { domainType: supporting, team: 支付团队 }\n\norder -> payment : 发起支付 { upstream: U/OHS, downstream: D/ACL }"
+  },
+  {
+    "id": "eventstorming",
+    "skeleton": "eventstorming\ntitle 示例事件风暴\n\nactor buyer : 买家 { layer: 0 }\ncommand submit : 提交订单 { layer: 1 }\naggregate order : Order 聚合 { layer: 2 }\nevent created : 订单已创建 { layer: 3 }\npolicy reserve_policy : 库存扣减策略 { layer: 4 }\n\nbuyer -> submit\nsubmit -> order\norder -> created\ncreated -> reserve_policy"
+  },
+  {
+    "id": "c4",
+    "skeleton": "c4\ntitle 示例 C4 容器图\n\nperson user : 用户 { layer: 0 }\nboundary platform \"示例平台\" {\n    container web : Web 应用 { layer: 1, tech: Next.js }\n    container api : API 服务 { layer: 2, tech: Node.js }\n    database db : 数据库 { layer: 3, tech: PostgreSQL }\n}\n\nuser -> web : 访问 { tech: HTTPS }\nweb -> api : 调用 { tech: JSON / HTTPS }\napi -> db : 读写 { tech: SQL }"
+  },
+  {
+    "id": "capabilitymap",
+    "skeleton": "capabilitymap\ntitle 示例业务能力地图\n\ndomain front \"前台渠道域\" {\n    capability mobile : 手机应用 { status: core, maturity: L4, system: MobileApp, owner: 渠道团队 }\n    capability web : 官方网站 { status: healthy, maturity: L3, system: WebPortal, owner: 渠道团队 }\n}\n\ndomain core \"核心业务域\" {\n    capability order : 订单管理 { status: modernize, maturity: L2, system: OrderCore, owner: 交易团队 }\n    capability pay : 支付结算 { status: risk, maturity: L2, system: PayHub, owner: 支付团队 }\n}"
+  },
+  {
+    "id": "gitgraph",
+    "skeleton": "gitgraph\ntitle 示例分支演进\n\ncommit id: \"init\"\nbranch develop\ncommit id: \"feat\"\ncheckout main\nmerge develop tag: \"v1.0.0\""
+  },
+  {
+    "id": "architecture",
+    "skeleton": "architecture\ntitle 示例云架构\n\ngroup vpc(cloud)[生产 VPC]\nservice lb(aws-alb)[负载均衡] in vpc\nservice api(server)[应用服务] in vpc\nservice db(database)[数据库] in vpc\n\nlb:B --> T:api [HTTPS] { particles: true }\napi:B --> T:db [SQL]"
+  },
+  {
+    "id": "timeline",
+    "skeleton": "timeline\ntitle 示例路线图\n\nsection 阶段一\n    2024 : 项目启动 : 原型验证\nsection 阶段二\n    2025 : 正式发布 { isCrit: true }\n    2026 : 规模化推广 { isActive: true }"
+  },
+  {
+    "id": "sankey",
+    "skeleton": "sankey\ntitle 示例流量分流\n\n官网 -> 注册 : 600 { particles: true }\n广告 -> 注册 : 400\n注册 -> 付费 : 300 { particles: true }\n注册 -> 流失 : 700"
+  },
+  {
+    "id": "quadrant",
+    "skeleton": "quadrant\ntitle 示例优先级矩阵\nx-axis 低投入 --> 高投入\ny-axis 低价值 --> 高价值\nquadrant-1 战略攻坚\nquadrant-2 快速见效\nquadrant-3 审慎暂缓\nquadrant-4 避免投入\n缓存优化: [0.25, 0.8] { current: true, tag: P0 }\n分库分表: [0.8, 0.85] { critical: true }\n报表重写: [0.3, 0.2]"
+  },
+  {
+    "id": "wardley",
+    "skeleton": "wardley\ntitle 示例战略推演图\nanchor 用户 [0.95, 0.5]\ncomponent 在线商城 [0.75, 0.45] { current: true }\ncomponent 老计费系统 [0.45, 0.3] { inertia: true }\ncomponent 云计算 [0.15, 0.9]\nevolve 老计费系统 0.7\n用户 -> 在线商城: [下单] { particles: true }\n在线商城 -> 老计费系统\n老计费系统 -> 云计算"
+  },
+  {
+    "id": "lineage",
+    "skeleton": "lineage\ntitle 示例数据血缘\nstage src [数据源]\nstage dw [数仓]\nstage app [消费]\nstream orders(stream)[订单流] in src { throughput: high }\njob etl(job)[实时加工] in dw { current: true, engine: flink }\ntable fact(table)[订单事实表] in dw { quality: 99.9% }\nconsumer bi(consumer)[BI 看板] in app\norders -> etl: [CDC] { particles: true, throughput: high }\netl -> fact: [写入] { particles: true }\nfact -> bi: [查询] { backpressure: true }"
+  },
+  {
+    "id": "consensus",
+    "skeleton": "consensus\ntitle 示例多数派日志复制\nnode leader n1 [节点 1] { term: 3, index: 42, current: true }\nnode follower n2 [节点 2] { term: 3, index: 41 }\nnode follower n3 [节点 3] { term: 3, index: 41 }\nstate pending [待提交日志] (tokens: 1)\ntransition commit [多数派提交] { quorum: 2/3 }\nstate applied [已应用]\nn1 -> n2: AppendEntries { particles: true, quorum: true }\nn1 -> n3: AppendEntries { particles: true, quorum: true }\npending -> commit\ncommit -> applied { particles: true }"
+  },
+  {
+    "id": "blastradius",
+    "skeleton": "blastradius\ntitle 示例故障爆炸半径\nzone r0 [震源] { severity: critical }\nzone r1 [波及区] { severity: high }\nzone r2 [隔离区] { severity: isolated }\nfault db_down(fault)[数据库宕机] in r0 { errorRate: 100%, status: fatal }\nservice api(service)[订单 API] in r1 { latency: 3000ms, status: degraded }\nbarrier breaker(barrier)[熔断器] in r2 { threshold: 50% err, status: tripped }\nservice user(service)[用户中心] in r2 { status: healthy }\ndb_down -> api: [连接超时] { particles: true, cascade: true }\napi -> breaker: [错误风暴] { particles: true, cascade: true }\nbreaker -x user: [熔断隔离]"
+  },
+  {
+    "id": "chord",
+    "skeleton": "chord\ntitle 示例服务依赖矩阵\nnode order [订单服务] { current: true }\nnode user [用户服务]\nnode pay [支付服务] { critical: true }\norder -> user: 300 { particles: true }\nuser -> order: 80\norder -> pay: 420 { particles: true }"
+  },
+  {
+    "id": "tracing",
+    "skeleton": "tracing\ntitle 示例订单查询链路\ntrace 320ms\nspan root(gateway)[GET /api/orders] [0ms, 320ms] { current: true }\nspan auth(auth-svc)[VerifyToken] [10ms, 40ms] parent: root\nspan db(order-db)[SELECT orders] [60ms, 230ms] parent: root { critical: true, status: slow, tag: Slow SQL }"
+  }
+]

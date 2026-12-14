@@ -1,0 +1,18 @@
+html, body { height: 100%; margin: 0; padding: 0; overflow: hidden; }
+body { display: flex; flex-direction: column; color: var(--vscode-foreground); background: var(--vscode-editor-background); font-family: var(--vscode-font-family); font-size: var(--vscode-font-size); }
+#app { display: flex; flex-direction: column; height: 100%; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 6px 12px; justify-content: space-between; align-items: center; padding: 6px 10px; border-bottom: 1px solid var(--vscode-panel-border, transparent); background: var(--vscode-editorGroupHeader-tabsBackground, transparent); }
+.group { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+button { cursor: pointer; padding: 3px 10px; border-radius: 2px; border: 1px solid var(--vscode-button-border, transparent); color: var(--vscode-button-secondaryForeground, var(--vscode-foreground)); background: var(--vscode-button-secondaryBackground, transparent); font: inherit; }
+button:hover { background: var(--vscode-button-secondaryHoverBackground, var(--vscode-toolbar-hoverBackground)); }
+button:focus-visible, .wrapper:focus-visible { outline: 1px solid var(--vscode-focusBorder); outline-offset: 1px; }
+#btn-studio { color: var(--vscode-button-foreground); background: var(--vscode-button-background); }
+#btn-studio:hover { background: var(--vscode-button-hoverBackground); }
+.zoom-label { min-width: 3.2em; text-align: center; color: var(--vscode-descriptionForeground); font-variant-numeric: tabular-nums; }
+.diag { padding: 4px 12px; font-size: 12px; color: var(--vscode-editorWarning-foreground, #cca700); background: var(--vscode-inputValidation-warningBackground, transparent); border-bottom: 1px solid var(--vscode-inputValidation-warningBorder, transparent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.diag.clickable { cursor: pointer; }
+.diag.clickable:hover { text-decoration: underline; }
+.status { padding: 6px 12px; font-size: 12px; color: var(--vscode-descriptionForeground); }
+.wrapper { position: relative; flex: 1; min-height: 0; overflow: hidden; outline: none; touch-action: none; cursor: grab; }
+.wrapper.grabbing { cursor: grabbing; }
+.diagram { position: absolute; left: 0; top: 0; max-width: none; user-select: none; }

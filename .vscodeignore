@@ -1,0 +1,13 @@
+**
+!media/**
+!dist/extension.js
+!dist/webview.js
+!dist/webview.css
+!syntaxes/*.json
+!snippets/*.code-snippets
+!language-configuration.json
+!package.json
+!README.md
+!LICENSE
+!CHANGELOG.md
+!ThirdPartyNotices.txt

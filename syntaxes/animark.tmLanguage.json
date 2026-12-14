@@ -1,0 +1,166 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "AniMark",
+  "scopeName": "source.animark",
+  "patterns": [
+    {
+      "include": "#comments"
+    },
+    {
+      "include": "#header"
+    },
+    {
+      "include": "#walkthrough"
+    },
+    {
+      "include": "#meta"
+    },
+    {
+      "include": "#entities"
+    },
+    {
+      "include": "#strings"
+    },
+    {
+      "include": "#stereotype"
+    },
+    {
+      "include": "#propKeys"
+    },
+    {
+      "include": "#layoutHints"
+    },
+    {
+      "include": "#arrows"
+    },
+    {
+      "include": "#constants"
+    },
+    {
+      "include": "#numbers"
+    },
+    {
+      "include": "#brackets"
+    }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.line.double-slash.animark",
+          "match": "//.*$"
+        },
+        {
+          "name": "comment.line.percentage.animark",
+          "match": "^\\s*%%.*$"
+        }
+      ]
+    },
+    "header": {
+      "name": "meta.header.animark",
+      "match": "(?i)^\\s*(?:(animark)\\s+)?(architecture\\-beta|capability\\-map|traceWaterfall|eventstorming|capabilitymap|quadrantChart|architecture|workflowMesh|chordDiagram|requirement|sankey\\-beta|dataLineage|blastRadius|dependency|deployment|parametric|contextmap|wardleyMap|flowchart|component|consensus|faultTree|sequence|pipeline|decision|swimlane|fishbone|gitGraph|timeline|quadrant|journey|usecase|package|mindmap|wardley|lineage|tracing|kanban|sankey|state|class|gantt|block|chord|tree|wbs|org|ibd|er|c4)(?:\\s+(LR|RL|TB|TD|BT))?\\s*$",
+      "captures": {
+        "1": {
+          "name": "keyword.other.animark"
+        },
+        "2": {
+          "name": "keyword.control.diagram.animark"
+        },
+        "3": {
+          "name": "constant.language.direction.animark"
+        }
+      }
+    },
+    "meta": {
+      "match": "^\\s*(description|direction|version|author|config|title|theme|date)\\b",
+      "captures": {
+        "1": {
+          "name": "keyword.other.meta.animark"
+        }
+      }
+    },
+    "entities": {
+      "match": "^\\s*(container_boundary|system_boundary|requirement|cherry\\-pick|enterprise|capability|transition|quadrant\\-1|quadrant\\-2|quadrant\\-3|quadrant\\-4|container|component|aggregate|readmodel|subdomain|evolution|candidate|boundary|external|database|checkout|junction|consumer|follower|observer|fallback|context|command|hotspot|usecase|project|package|service|section|learner|barrier|domain|person|system|policy|column|commit|branch|switch|anchor|evolve|stream|leader|x\\-axis|y\\-axis|phase|queue|event|group|class|actor|block|merge|stage|table|place|fault|trace|state|node|lane|tier|area|card|note|root|view|zone|span|box|cap|job|db)(?=\\s|$|\\()",
+      "captures": {
+        "1": {
+          "name": "storage.type.declaration.animark"
+        }
+      }
+    },
+    "strings": {
+      "name": "string.quoted.double.animark",
+      "begin": "\"",
+      "end": "\"",
+      "patterns": [
+        {
+          "name": "constant.character.escape.animark",
+          "match": "\\\\."
+        }
+      ]
+    },
+    "stereotype": {
+      "name": "entity.name.tag.stereotype.animark",
+      "match": "<<[^>\\n]*>>"
+    },
+    "propKeys": {
+      "name": "support.type.property-name.animark",
+      "match": "\\b(defaultVerifyMethod|ticketBaseUrl|verifyMethod|backpressure|defaultRisk|domainType|aggregates|downstream|throughput|threadPool|particles|milestone|freshness|errorRate|threshold|isActive|duration|progress|assigned|priority|external|subtitle|upstream|maturity|isSystem|critical|severity|metrics|routing|targets|columns|pattern|current|inertia|quality|latency|cascade|severed|stroke|weight|isCrit|easing|ticket|fields|dashed|status|parent|radius|engine|tokens|quorum|shape|color|style|layer|macro|owner|order|speed|label|index|fill|desc|risk|kind|tech|team|cols|type|term|tag|msg|rps|id)(?=\\s*:)"
+    },
+    "arrows": {
+      "patterns": [
+        {
+          "name": "keyword.operator.severed.animark",
+          "match": "(?<=\\s)-x(?=\\s|$)"
+        },
+        {
+          "name": "keyword.operator.arrow.animark",
+          "match": "<?(?:--+>|==+>|-\\.+->|\\.\\.+>|->|=>|-->|\\+>)|<-+|--"
+        }
+      ]
+    },
+    "constants": {
+      "name": "constant.language.animark",
+      "match": "\\b(?:true|false|high|normal|low|fatal|degraded|healthy|tripped|slow|error|dashed|majority|all)\\b"
+    },
+    "numbers": {
+      "name": "constant.numeric.animark",
+      "match": "(?<![\\w.])-?\\d+(?:\\.\\d+)?(?:%|ms|s|m|h|/\\d+)?(?![\\w])"
+    },
+    "brackets": {
+      "patterns": [
+        {
+          "name": "punctuation.definition.block.animark",
+          "match": "[{}]"
+        },
+        {
+          "name": "punctuation.section.bracket.animark",
+          "match": "[\\[\\]()]"
+        }
+      ]
+    },
+    "walkthrough": {
+      "match": "^\\s*(walkthrough)(?=\\s*\\{)",
+      "captures": {
+        "1": {
+          "name": "keyword.control.walkthrough.animark"
+        }
+      }
+    },
+    "layoutHints": {
+      "patterns": [
+        {
+          "name": "keyword.operator.placement.animark",
+          "match": "(?<=\\s)in(?=\\s+[A-Za-z_][\\w-]*)"
+        },
+        {
+          "name": "constant.language.direction.animark",
+          "match": "(?<![\\w-])(?:LR|RL|TB|TD|BT)(?![\\w-])"
+        },
+        {
+          "name": "constant.language.port.animark",
+          "match": "(?<![\\w-])[LRTB](?=:[A-Za-z_])|(?<=[A-Za-z0-9_]:)[LRTB](?![\\w-])"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,189 @@
+{
+  "amk-tracing": {
+    "prefix": "amk-tracing",
+    "description": "AniMark Distributed tracing waterfall (V3.2)",
+    "body": [
+      "tracing",
+      "title ${1:Order query trace}",
+      "trace ${2:320ms}",
+      "span root(${3:gateway})[${4:GET /api/orders}] [0ms, 320ms] { current: true }",
+      "span auth(${5:auth-svc})[${6:VerifyToken}] [10ms, 40ms] parent: root",
+      "span db(${7:order-db})[${8:SELECT orders}] [60ms, 230ms] parent: root { critical: true, status: slow, tag: ${9:Slow SQL} }",
+      "$0"
+    ]
+  },
+  "amk-blast": {
+    "prefix": "amk-blast",
+    "description": "AniMark Blast radius / fault tree (V3.2)",
+    "body": [
+      "blastRadius",
+      "title ${1:Blast radius}",
+      "zone r0 [${2:Epicenter}] { severity: critical }",
+      "zone r1 [${3:Blast zone}] { severity: high }",
+      "zone r2 [${4:Isolated}] { severity: isolated }",
+      "fault db_down(fault)[${5:Database down}] in r0 { errorRate: 100%, status: fatal }",
+      "service api(service)[${6:Order API}] in r1 { latency: 3000ms, status: degraded }",
+      "barrier breaker(barrier)[${7:Circuit breaker}] in r2 { threshold: 50% err, status: tripped }",
+      "service user(service)[${8:User center}] in r2 { status: healthy }",
+      "db_down -> api: [${9:timeout}] { particles: true, cascade: true }",
+      "api -> breaker: [${10:error storm}] { particles: true, cascade: true }",
+      "breaker -x user: [${11:isolated}]",
+      "$0"
+    ]
+  },
+  "amk-lineage": {
+    "prefix": "amk-lineage",
+    "description": "AniMark Data lineage (V3.2)",
+    "body": [
+      "lineage",
+      "title ${1:Data lineage}",
+      "stage src [${2:Sources}]",
+      "stage dw [${3:Warehouse}]",
+      "stage app [${4:Consumers}]",
+      "stream orders(stream)[${5:Orders}] in src { throughput: high }",
+      "job etl(job)[${6:Realtime ETL}] in dw { current: true, engine: flink }",
+      "table fact(table)[${7:Order facts}] in dw { quality: 99.9% }",
+      "consumer bi(consumer)[${8:BI dashboard}] in app",
+      "orders -> etl: [CDC] { particles: true, throughput: high }",
+      "etl -> fact: [write] { particles: true }",
+      "fact -> bi: [query] { backpressure: true }",
+      "$0"
+    ]
+  },
+  "amk-arch": {
+    "prefix": "amk-arch",
+    "description": "AniMark Cloud architecture (V3.2)",
+    "body": [
+      "architecture",
+      "title ${1:Cloud architecture}",
+      "",
+      "group vpc(cloud)[${2:Production VPC}]",
+      "service lb(aws-alb)[${3:Load balancer}] in vpc",
+      "service api(server)[${4:App service}] in vpc",
+      "service db(database)[${5:Database}] in vpc",
+      "",
+      "lb:B --> T:api [HTTPS] { particles: true }",
+      "api:B --> T:db [SQL]",
+      "$0"
+    ]
+  },
+  "amk-wardley": {
+    "prefix": "amk-wardley",
+    "description": "AniMark Wardley map (V3.2)",
+    "body": [
+      "wardley",
+      "title ${1:Strategy map}",
+      "anchor ${2:User} [0.95, 0.5]",
+      "component ${3:Storefront} [0.75, 0.45] { current: true }",
+      "component ${4:Legacy billing} [0.45, 0.3] { inertia: true }",
+      "component ${5:Cloud} [0.15, 0.9]",
+      "evolve ${4:Legacy billing} 0.7",
+      "${2:User} -> ${3:Storefront}: [order] { particles: true }",
+      "${3:Storefront} -> ${4:Legacy billing}",
+      "${4:Legacy billing} -> ${5:Cloud}",
+      "$0"
+    ]
+  },
+  "amk-consensus": {
+    "prefix": "amk-consensus",
+    "description": "AniMark Consensus / workflow mesh (V3.2)",
+    "body": [
+      "consensus",
+      "title ${1:Majority log replication}",
+      "node leader n1 [${2:Node 1}] { term: 3, index: 42, current: true }",
+      "node follower n2 [${3:Node 2}] { term: 3, index: 41 }",
+      "node follower n3 [${4:Node 3}] { term: 3, index: 41 }",
+      "state pending [${5:Pending log}] (tokens: 1)",
+      "transition commit [${6:Majority commit}] { quorum: 2/3 }",
+      "state applied [${7:Applied}]",
+      "n1 -> n2: AppendEntries { particles: true, quorum: true }",
+      "n1 -> n3: AppendEntries { particles: true, quorum: true }",
+      "pending -> commit",
+      "commit -> applied { particles: true }",
+      "$0"
+    ]
+  },
+  "amk-chord": {
+    "prefix": "amk-chord",
+    "description": "AniMark Chord coupling diagram (V3.2)",
+    "body": [
+      "chord",
+      "title ${1:Service coupling}",
+      "node order [${2:Order}] { current: true }",
+      "node user [${3:User}]",
+      "node pay [${4:Payment}] { critical: true }",
+      "order -> user: 300 { particles: true }",
+      "user -> order: 80",
+      "order -> pay: 420 { particles: true }",
+      "$0"
+    ]
+  },
+  "amk-sankey": {
+    "prefix": "amk-sankey",
+    "description": "AniMark Sankey flow (V3.2)",
+    "body": [
+      "sankey",
+      "title ${1:Traffic split}",
+      "${2:Website} -> ${3:Signup} : 600 { particles: true }",
+      "Ads -> ${3:Signup} : 400",
+      "${3:Signup} -> Paid : 300 { particles: true }",
+      "${3:Signup} -> Churn : 700",
+      "$0"
+    ]
+  },
+  "amk-flow": {
+    "prefix": "amk-flow",
+    "description": "AniMark Flowchart",
+    "body": [
+      "flowchart",
+      "node start : ${1:Start} { shape: pill }",
+      "node check : ${2:Valid?} { shape: diamond }",
+      "node done : ${3:Done} { shape: pill }",
+      "start -> check",
+      "check -> done : ${4:yes}",
+      "check -> start : ${5:no}",
+      "$0"
+    ]
+  },
+  "amk-seq": {
+    "prefix": "amk-seq",
+    "description": "AniMark Sequence diagram",
+    "body": [
+      "sequence",
+      "actor user : ${1:User}",
+      "actor api : ${2:API}",
+      "user -> api : ${3:POST /login}",
+      "api --> user : ${4:200 OK}",
+      "$0"
+    ]
+  },
+  "amk-er": {
+    "prefix": "amk-er",
+    "description": "AniMark ER diagram",
+    "body": [
+      "er",
+      "entity USER {",
+      "  id string PK",
+      "  email string UK",
+      "}",
+      "entity ORDER {",
+      "  id string PK",
+      "  user_id string FK",
+      "}",
+      "USER ||--o{ ORDER : places",
+      "$0"
+    ]
+  },
+  "amk-c4": {
+    "prefix": "amk-c4",
+    "description": "AniMark C4 context view",
+    "body": [
+      "c4",
+      "title ${1:System context}",
+      "person user [${2:Customer}]",
+      "system shop [${3:Online shop}]",
+      "user -> shop : ${4:Places orders}",
+      "$0"
+    ]
+  }
+}

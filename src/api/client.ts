@@ -1,0 +1,199 @@
+// AniMark 远端服务的无状态客户端: 一次工具调用 = 一次 JSON-RPC `tools/call` POST。解析与渲染全部在服务端完成。
+import { resolveServiceConfig, type ServiceConfig } from "./config";
+import { RemoteError } from "./errors";
+
+export const MAX_DSL_CHARS = 100_000;
+const TIMEOUT_MS = 20_000;
+const CACHE_ENTRIES = 40;
+const DEFAULT_RETRY_AFTER_MS = 30_000;
+const SSO_REQUIRED_MESSAGE = "Organization enforces SSO. Please sign in via your organization's SAML SSO and generate a new API token.";
+
+export type Theme = "light" | "dark";
+
+export interface DslIssue {
+  line?: number;
+  column?: number;
+  code?: string;
+  message: string;
+}
+
+export interface ValidationResult {
+  valid: boolean;
+  diagramType?: string;
+  errors: DslIssue[];
+  warnings?: DslIssue[];
+}
+
+export interface RenderResult extends ValidationResult {
+  svg?: string;
+  width?: number;
+  height?: number;
+  theme?: Theme;
+}
+
+export interface LintDiagnostic {
+  ruleId: string;
+  severity: "error" | "warning" | "info";
+  message: string;
+  line?: number;
+  remediation?: string;
+}
+
+export interface LintResult {
+  supported: boolean;
+  diagnostics: LintDiagnostic[];
+}
+
+export interface DiagramTypeInfo {
+  id: string;
+  skeleton: string;
+}
+
+export interface RpcRequest {
+  url: string;
+  init: { method: "POST"; headers: Record<string, string>; body: string; redirect: "error" };
+}
+
+export function buildRpcRequest(config: ServiceConfig, id: number, tool: string, args: Record<string, unknown>): RpcRequest {
+  const headers: Record<string, string> = {
+    Accept: "application/json, text/event-stream",
+    "Content-Type": "application/json",
+    "User-Agent": "animark-vscode",
+  };
+  if (config.apiKey) headers.Authorization = `Bearer ${config.apiKey}`;
+  return {
+    url: config.apiUrl,
+    init: { method: "POST", headers, redirect: "error", body: JSON.stringify({ jsonrpc: "2.0", id, method: "tools/call", params: { name: tool, arguments: args } }) },
+  };
+}
+
+function parseJson(text: string): unknown {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return null;
+  }
+}
+
+/** 响应可能是 application/json, 也可能是 text/event-stream (私有部署 / 网关) */
+function rpcMessage(text: string, contentType: string, id: number): unknown {
+  if (!contentType.includes("text/event-stream")) return parseJson(text);
+  for (const event of text.split(/\r?\n\r?\n/)) {
+    const data = event.split(/\r?\n/).filter((l) => l.startsWith("data:")).map((l) => l.slice(5).trim()).join("\n");
+    const message = parseJson(data) as { id?: unknown } | null;
+    if (message?.id === id) return message;
+  }
+  return null;
+}
+
+const issues = (v: unknown): DslIssue[] => (Array.isArray(v) ? v.filter((i): i is DslIssue => typeof (i as DslIssue)?.message === "string") : []);
+
+export class AnimarkClient {
+  private nextId = 1;
+  private readonly cache = new Map<string, Promise<Record<string, unknown>>>();
+  private readonly cooldown = new Map<string, number>();
+
+  constructor(
+    private readonly settings: () => { apiUrl?: string; apiKey?: string },
+    private readonly fetchImpl: typeof fetch = (...a) => fetch(...a),
+    private readonly now: () => number = Date.now,
+  ) {}
+
+  async render(dsl: string, theme: Theme): Promise<RenderResult> {
+    const d = await this.call("render_diagram", { dsl, theme });
+    const valid = d.valid === true;
+    if (valid && !(typeof d.svg === "string" && d.svg.startsWith("<svg"))) throw new RemoteError("bad-response", "The service returned no SVG.");
+    return {
+      ...this.validationOf(d),
+      ...(valid ? { svg: d.svg as string, width: Number(d.width), height: Number(d.height), theme: d.theme === "dark" ? "dark" : "light" } : {}),
+    };
+  }
+
+  /** 同一份 DSL 已经请求过渲染时直接复用其校验结论, 省一次限流额度 */
+  async validate(dsl: string): Promise<ValidationResult> {
+    const config = resolveServiceConfig(this.settings());
+    for (const theme of ["light", "dark"] as const) {
+      const hit = this.cache.get(this.key(config, "render_diagram", { dsl, theme }));
+      if (hit) return this.validationOf(await hit);
+    }
+    return this.validationOf(await this.call("validate_dsl", { dsl }));
+  }
+
+  async lint(dsl: string): Promise<LintResult> {
+    const d = await this.call("lint_architecture", { dsl });
+    if (!Array.isArray(d.diagnostics)) throw new RemoteError("bad-response", "The service returned no lint diagnostics.");
+    return { supported: d.supported !== false, diagnostics: d.diagnostics as LintDiagnostic[] };
+  }
+
+  async listTypes(): Promise<DiagramTypeInfo[]> {
+    const d = await this.call("list_diagram_types", {});
+    return Array.isArray(d.types) ? (d.types as DiagramTypeInfo[]) : [];
+  }
+
+  private validationOf(d: Record<string, unknown>): ValidationResult {
+    if (typeof d.valid !== "boolean") throw new RemoteError("bad-response", "The service returned no validation verdict.");
+    const warnings = issues(d.warnings);
+    return { valid: d.valid, ...(typeof d.diagramType === "string" ? { diagramType: d.diagramType } : {}), errors: issues(d.errors), ...(warnings.length ? { warnings } : {}) };
+  }
+
+  private key(config: ServiceConfig, tool: string, args: Record<string, unknown>): string {
+    return JSON.stringify([config.apiUrl, config.apiKey ?? "", tool, args]);
+  }
+
+  /** LRU + 进行中请求合并; 失败结果不缓存 */
+  private call(tool: string, args: Record<string, unknown>): Promise<Record<string, unknown>> {
+    let config: ServiceConfig;
+    try {
+      config = resolveServiceConfig(this.settings());
+    } catch (e) {
+      return Promise.reject(e);
+    }
+    const key = this.key(config, tool, args);
+    const hit = this.cache.get(key);
+    if (hit) {
+      this.cache.delete(key);
+      this.cache.set(key, hit);
+      return hit;
+    }
+    const wait = (this.cooldown.get(config.apiUrl) ?? 0) - this.now();
+    if (wait > 0) return Promise.reject(new RemoteError("rate-limit", `Rate limited by the AniMark service; retrying in ${Math.ceil(wait / 1000)}s.`, wait));
+    const p = this.send(config, tool, args);
+    this.cache.set(key, p);
+    if (this.cache.size > CACHE_ENTRIES) this.cache.delete(this.cache.keys().next().value as string);
+    p.catch(() => this.cache.delete(key));
+    return p;
+  }
+
+  private async send(config: ServiceConfig, tool: string, args: Record<string, unknown>): Promise<Record<string, unknown>> {
+    if (typeof args.dsl === "string" && args.dsl.length > MAX_DSL_CHARS) throw new RemoteError("config", `The diagram exceeds ${MAX_DSL_CHARS} characters.`);
+    const id = this.nextId++;
+    const { url, init } = buildRpcRequest(config, id, tool, args);
+    let res: Response;
+    let text: string;
+    try {
+      res = await this.fetchImpl(url, { ...init, signal: AbortSignal.timeout(TIMEOUT_MS) });
+      text = await res.text();
+    } catch (e) {
+      const cause = (e as { cause?: { code?: string } }).cause?.code ?? (e instanceof Error ? e.message : String(e));
+      throw new RemoteError("network", `Cannot reach ${config.apiUrl} (${cause}).`);
+    }
+    if (res.status === 429) {
+      const seconds = Number(res.headers.get("retry-after"));
+      const ms = seconds > 0 ? seconds * 1000 : DEFAULT_RETRY_AFTER_MS;
+      this.cooldown.set(config.apiUrl, this.now() + ms);
+      throw new RemoteError("rate-limit", `Rate limited by the AniMark service; retrying in ${Math.ceil(ms / 1000)}s.`, ms);
+    }
+    // the code may arrive as a JSON field, inside a JSON-RPC error or as plain text from a gateway
+    if (res.status === 403 && text.includes("SSO_REQUIRED")) throw new RemoteError("auth", SSO_REQUIRED_MESSAGE);
+    if (res.status === 401 || res.status === 403) throw new RemoteError("auth", `The service rejected the request (HTTP ${res.status}). Check animark.apiKey.`);
+    if (!res.ok) throw new RemoteError("server", `The AniMark service returned HTTP ${res.status}.`);
+    const rpc = rpcMessage(text, res.headers.get("content-type") ?? "", id) as
+      | { result?: { structuredContent?: Record<string, unknown>; isError?: boolean }; error?: { message?: string } }
+      | null;
+    if (rpc?.error) throw new RemoteError("server", `The AniMark service reported: ${rpc.error.message ?? "unknown error"}`);
+    const data = rpc?.result?.structuredContent;
+    if (!data) throw new RemoteError("bad-response", "The endpoint did not return an MCP tool result.");
+    if (rpc?.result?.isError) throw new RemoteError("server", "The AniMark service could not process the diagram.");
+    return data;
+  }
+}

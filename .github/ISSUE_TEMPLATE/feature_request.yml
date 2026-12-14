@@ -1,0 +1,37 @@
+name: Feature request
+description: Suggest an improvement to the extension
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem are you trying to solve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behaviour
+    validations:
+      required: true
+  - type: input
+    id: vscode-version
+    attributes:
+      label: VS Code version
+  - type: input
+    id: extension-version
+    attributes:
+      label: Extension version
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Service mode
+      options:
+        - SaaS (default www.animark.org)
+        - Self-hosted (custom animark.apiUrl)
+  - type: textarea
+    id: dsl
+    attributes:
+      label: ".animark snippet"
+      description: Optional example. Issues are public, so remove confidential names.
+      render: text

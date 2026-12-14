@@ -1,0 +1,239 @@
+{
+  "name": "animark-vscode",
+  "displayName": "AniMark",
+  "description": "Preview, lint and export AniMark diagrams-as-code (40 types) in VS Code and Cursor: syntax highlighting, snippets, live side preview, architecture diagnostics.",
+  "version": "0.2.0",
+  "publisher": "animark-org",
+  "license": "MIT",
+  "icon": "media/icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/animark-org/vscode-animark.git"
+  },
+  "bugs": {
+    "url": "https://github.com/animark-org/vscode-animark/issues"
+  },
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Visualization",
+    "Formatters"
+  ],
+  "keywords": [
+    "animark",
+    "diagram",
+    "architecture",
+    "mermaid",
+    "dsl",
+    "preview"
+  ],
+  "main": "./dist/extension.js",
+  "activationEvents": [
+    "onLanguage:animark",
+    "onLanguage:markdown",
+    "onLanguage:mdx"
+  ],
+  "extensionKind": [
+    "ui",
+    "workspace"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    },
+    "virtualWorkspaces": true
+  },
+  "contributes": {
+    "languages": [
+      {
+        "id": "animark",
+        "aliases": [
+          "AniMark",
+          "animark"
+        ],
+        "extensions": [
+          ".animark",
+          ".amk"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "animark",
+        "scopeName": "source.animark",
+        "path": "./syntaxes/animark.tmLanguage.json"
+      },
+      {
+        "scopeName": "markdown.animark.codeblock",
+        "path": "./syntaxes/animark.markdown-injection.json",
+        "injectTo": [
+          "text.html.markdown"
+        ],
+        "embeddedLanguages": {
+          "meta.embedded.block.animark": "animark"
+        }
+      }
+    ],
+    "snippets": [
+      {
+        "language": "animark",
+        "path": "./snippets/animark.code-snippets"
+      }
+    ],
+    "commands": [
+      {
+        "command": "animark.openPreviewSide",
+        "title": "Open Preview to the Side",
+        "category": "Animark",
+        "icon": "$(open-preview)"
+      },
+      {
+        "command": "animark.lintArchitecture",
+        "title": "Lint Architecture",
+        "category": "Animark"
+      },
+      {
+        "command": "animark.export",
+        "title": "Export SVG / PNG",
+        "category": "Animark"
+      },
+      {
+        "command": "animark.openInStudio",
+        "title": "Open in Web Studio",
+        "category": "Animark"
+      },
+      {
+        "command": "animark.previewBlock",
+        "title": "Preview Block",
+        "category": "Animark"
+      },
+      {
+        "command": "animark.generateFromSelection",
+        "title": "Generate Diagram from Selection...",
+        "category": "Animark"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "animark.openPreviewSide",
+        "key": "ctrl+k v",
+        "mac": "cmd+k v",
+        "when": "editorLangId == animark"
+      }
+    ],
+    "menus": {
+      "explorer/context": [
+        {
+          "command": "animark.generateFromSelection",
+          "group": "animark@1"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "animark.generateFromSelection",
+          "group": "animark@1"
+        }
+      ],
+      "editor/title": [
+        {
+          "command": "animark.openPreviewSide",
+          "when": "resourceLangId == animark",
+          "group": "navigation"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "animark.openPreviewSide",
+          "when": "editorLangId == animark"
+        },
+        {
+          "command": "animark.lintArchitecture",
+          "when": "editorLangId == animark || editorLangId == markdown || editorLangId == mdx"
+        },
+        {
+          "command": "animark.previewBlock",
+          "when": "false"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "AniMark",
+      "properties": {
+        "animark.apiUrl": {
+          "type": "string",
+          "default": "https://www.animark.org/api/mcp",
+          "scope": "machine",
+          "markdownDescription": "AniMark service endpoint used to render, validate and lint diagrams. Diagram text is sent to this URL. Must be `https`; point it at your private deployment to keep diagrams in-house."
+        },
+        "animark.apiKey": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "markdownDescription": "Optional API token sent to `#animark.apiUrl#` as `Authorization: Bearer <token>`."
+        },
+        "animark.studioUrl": {
+          "type": "string",
+          "default": "https://www.animark.org",
+          "markdownDescription": "Base URL of the AniMark web Studio used by **Open in Web Studio** (site root or full `/studio` URL).",
+          "scope": "machine"
+        },
+        "animark.ai.endpoint": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "Fallback model endpoint for AI-assisted generators when the host exposes no `vscode.lm` model. OpenAI-compatible `/v1/chat/completions` (incl. local Ollama) or Anthropic `/v1/messages`.",
+          "scope": "machine"
+        },
+        "animark.ai.apiKey": {
+          "type": "string",
+          "default": "",
+          "description": "API key sent to animark.ai.endpoint (leave empty for local models).",
+          "scope": "machine"
+        },
+        "animark.ai.model": {
+          "type": "string",
+          "default": "",
+          "description": "Model name sent to animark.ai.endpoint."
+        },
+        "animark.outputDirectory": {
+          "type": "string",
+          "default": "docs/diagrams",
+          "markdownDescription": "Where generated `<name>.<type>.animark` files are written (relative to the workspace folder, or absolute)."
+        },
+        "animark.diagnostics.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Check diagrams with the AniMark service as you type and show errors and architecture warnings in the editor."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "node scripts/build.mjs --dev",
+    "watch": "node scripts/build.mjs --dev --watch",
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "vscode:prepublish": "npm run build",
+    "package": "vsce package",
+    "publish:vscode": "vsce publish",
+    "publish:ovsx": "ovsx publish"
+  },
+  "galleryBanner": {
+    "color": "#0f172a",
+    "theme": "dark"
+  },
+  "homepage": "https://www.animark.org",
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/vscode": "1.85.0",
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "^0.28.2",
+    "ovsx": "^1.5.0",
+    "typescript": "^6.0.3",
+    "vitest": "^4.1.7",
+    "yaml": "^2.9.1"
+  }
+}

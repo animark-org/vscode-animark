@@ -1,0 +1,48 @@
+name: Bug report
+description: Something in the extension does not work
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Issues are public. Remove tokens, internal hostnames and confidential names before submitting.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Steps to reproduce, what you expected and what you saw.
+    validations:
+      required: true
+  - type: input
+    id: vscode-version
+    attributes:
+      label: VS Code version
+      description: "Help → About. Say if you use Cursor or another editor."
+    validations:
+      required: true
+  - type: input
+    id: extension-version
+    attributes:
+      label: Extension version
+      placeholder: "0.2.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Service mode
+      options:
+        - SaaS (default www.animark.org)
+        - Self-hosted (custom animark.apiUrl)
+    validations:
+      required: true
+  - type: textarea
+    id: dsl
+    attributes:
+      label: ".animark snippet"
+      description: The smallest diagram that reproduces the problem.
+      render: text
+  - type: textarea
+    id: logs
+    attributes:
+      label: Error messages or logs
+      render: text
