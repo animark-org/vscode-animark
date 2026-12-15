@@ -160,8 +160,11 @@ export class PreviewManager implements vscode.Disposable {
     this.good = {};
     this.frame = undefined;
     panel.webview.html = this.html(panel.webview, dist);
-    panel.webview.onDidReceiveMessage((raw) => { const m = parseWebviewMessage(raw); if (m) void this.onMessage(m); }, undefined, this.subs);
+    // 面板级监听随面板释放, 避免反复开关预览时在 this.subs 中累积
+    const panelSubs: vscode.Disposable[] = [];
+    panel.webview.onDidReceiveMessage((raw) => { const m = parseWebviewMessage(raw); if (m) void this.onMessage(m); }, undefined, panelSubs);
     panel.onDidDispose(() => {
+      panelSubs.forEach((s) => s.dispose());
       this.panel = undefined;
       this.ready = false;
       this.pending = undefined;

@@ -1,5 +1,6 @@
 import * as vscode from "vscode";
 import { registerCodeLens } from "./codelens";
+import { registerCompletion } from "./completion";
 import { registerDiagnostics } from "./diagnostics";
 import { generateFromSelection } from "./generators/command";
 import { PreviewManager } from "./preview";
@@ -12,6 +13,7 @@ export function activate(context: vscode.ExtensionContext): void {
   context.subscriptions.push(
     preview,
     registerCodeLens(),
+    registerCompletion(),
     registerDiagnostics(client),
     vscode.commands.registerCommand("animark.openPreviewSide", () => preview.openForActiveEditor()),
     vscode.commands.registerCommand("animark.previewBlock", (uri: vscode.Uri, blockIndex: number) => preview.openBlock(uri, blockIndex)),

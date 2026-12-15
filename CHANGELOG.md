@@ -13,7 +13,14 @@
 - **Lint Architecture** command and architecture anti-pattern diagnostics.
 - `animark.apiUrl` and `animark.apiKey` settings.
 - A `403 SSO_REQUIRED` response now explains that the organization enforces SSO and that a new API token is needed.
+- Completion for the 40 diagram names, `routing:` values and `@pin` (offered only for the 16 diagram types that support 2D pinning).
+- Highlighting for `@pin` / `@link` directives and `orthogonal` / `curved` / `straight` routing values.
+- A warning on `@pin` lines in diagram types that do not support 2D pinning (the directive has no effect there).
 - Snippets `amk-flow`, `amk-seq`, `amk-er`, `amk-c4`, and highlighting for layout hints.
+
+### Fixed
+
+- Closing and reopening the preview no longer accumulates message listeners.
 
 ### Security
 
