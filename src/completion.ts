@@ -1,5 +1,5 @@
 import * as vscode from "vscode";
-import { DIAGRAM_IDS, diagramIdOf, headerIndex, ROUTING_VALUES, supportsPin } from "./dsl-language";
+import { DIAGRAM_CATALOG, DIAGRAM_TYPES, diagramIdOf, headerIndex, ROUTING_VALUES, supportsPin } from "./dsl-language";
 
 const K = vscode.CompletionItemKind;
 
@@ -11,13 +11,19 @@ export function registerCompletion(): vscode.Disposable {
       const text = doc.lineAt(pos.line).text.slice(0, pos.character);
       const head = headerIndex(lines);
       if (head < 0 || pos.line <= head && /^\s*(?:animark\s+)?[A-Za-z-]*$/.test(text)) {
-        return DIAGRAM_IDS.map((id) => new vscode.CompletionItem(id, K.Class));
+        return DIAGRAM_TYPES.map((id) => {
+          const item = new vscode.CompletionItem(id, K.Class);
+          item.detail = DIAGRAM_CATALOG[id].category;
+          item.documentation = DIAGRAM_CATALOG[id].aiSummary;
+          return item;
+        });
       }
       if (/\brouting\s*:\s*[a-z]*$/i.test(text)) return ROUTING_VALUES.map((v) => new vscode.CompletionItem(v, K.EnumMember));
       if (/^\s*@[a-z]*$/.test(text) && supportsPin(diagramIdOf(lines))) {
         const item = new vscode.CompletionItem("@pin", K.Keyword);
         item.insertText = new vscode.SnippetString("@pin ${1:nodeId} (${2:x}, ${3:y})");
         item.documentation = "Pin a node to fixed canvas coordinates (2D layout anchor).";
+        item.detail = `${diagramIdOf(lines)} supports 2D pinning`;
         return [item];
       }
       return undefined;

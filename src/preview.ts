@@ -2,6 +2,7 @@ import { randomBytes } from "node:crypto";
 import * as vscode from "vscode";
 import type { AnimarkClient, RenderResult } from "./api/client";
 import { RemoteError } from "./api/errors";
+import { buildCsp } from "./csp";
 import { decideRender, type LastGoodState } from "./last-good";
 import { decodePngDataUrl, parseWebviewMessage, type ExportFormat, type HostToWebview, type PreviewTheme, type ThemePref, type WebviewToHost } from "./protocol";
 import { affectsService } from "./service";
@@ -177,12 +178,7 @@ export class PreviewManager implements vscode.Disposable {
     const n = nonce();
     const js = webview.asWebviewUri(vscode.Uri.joinPath(dist, "webview.js"));
     const css = webview.asWebviewUri(vscode.Uri.joinPath(dist, "webview.css"));
-    const csp = [
-      "default-src 'none'",
-      `style-src ${webview.cspSource} 'unsafe-inline'`,
-      `script-src 'nonce-${n}'`,
-      `img-src ${webview.cspSource} data:`,
-    ].join("; ");
+    const csp = buildCsp(webview.cspSource, n);
     return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="${csp}">
 <meta name="viewport" content="width=device-width, initial-scale=1.0"><link rel="stylesheet" href="${css}"><title>AniMark Preview</title></head>
 <body><div id="app"></div><script nonce="${n}" src="${js}"></script></body></html>`;

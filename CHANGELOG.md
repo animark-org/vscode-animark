@@ -21,11 +21,17 @@
 
 ### Fixed
 
+- Syntax highlighting now recognises the remaining header aliases (`graph`, `classDiagram`, `erDiagram`, `stateDiagram`, `sequenceDiagram`, `requirementDiagram`, `block-beta`, `c4model`, `context-map`, `event-storming`).
 - Closing and reopening the preview no longer accumulates message listeners.
+
+### Internal
+
+- Diagram ids, aliases, categories, `@pin` and Chaos Sim support are generated from animark-web's `diagrams-manifest.json` (`npm run sync-catalog` / `check-catalog`) instead of being hand-maintained. Hover and completion reuse the manifest's category and summary.
 
 ### Security
 
 - Endpoint, Studio URL and API key settings are machine-scoped.
+- The Webview CSP now also sets `base-uri 'none'`.
 
 ## 0.1.0
 

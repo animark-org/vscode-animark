@@ -2,21 +2,21 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { analyzeDsl } from "../src/analyze";
-import { DIAGRAM_DOCS, DIAGRAM_IDS, LINK_DOC, pinDoc, diagramIdOf, PIN_CURVED, PIN_DIAGRAMS, PIN_ORTHOGONAL, unsupportedPinLines } from "../src/dsl-language";
+import { DIAGRAM_CATALOG, DIAGRAM_TYPES, LINK_DOC, PIN_CURVED_TYPES, PIN_ORTHOGONAL_TYPES, PIN_SUPPORTED_TYPES, diagramDoc, diagramIdOf, pinDoc, unsupportedPinLines } from "../src/dsl-language";
 import CATALOG from "./fixtures/diagram-catalog.json";
 
 const grammar = JSON.parse(readFileSync(path.resolve(__dirname, "../syntaxes/animark.tmLanguage.json"), "utf8"));
 const lines = (s: string) => s.split("\n");
 
 describe("diagram id list", () => {
-  it("matches the 40-type catalog exactly", () => {
-    expect([...DIAGRAM_IDS].sort()).toEqual(CATALOG.map((c: { id: string }) => c.id).sort());
+  it("matches the 40-type catalog fixture exactly", () => {
+    expect([...DIAGRAM_TYPES].sort()).toEqual(CATALOG.map((c: { id: string }) => c.id).sort());
   });
   it("pin set is the 16 types (5 curved + 11 orthogonal), all valid ids", () => {
-    expect(PIN_CURVED).toHaveLength(5);
-    expect(PIN_ORTHOGONAL).toHaveLength(11);
-    expect(PIN_DIAGRAMS.size).toBe(16);
-    for (const id of PIN_DIAGRAMS) expect(DIAGRAM_IDS).toContain(id);
+    expect(PIN_CURVED_TYPES).toHaveLength(5);
+    expect(PIN_ORTHOGONAL_TYPES).toHaveLength(11);
+    expect(PIN_SUPPORTED_TYPES).toHaveLength(16);
+    for (const id of PIN_SUPPORTED_TYPES) expect(DIAGRAM_TYPES).toContain(id);
   });
 });
 
@@ -25,6 +25,8 @@ describe("@pin diagnostics", () => {
   it("resolves headers, aliases and the animark prefix", () => {
     expect(diagramIdOf(lines("// c\nanimark blastRadius"))).toBe("blastradius");
     expect(diagramIdOf(lines("sankey-beta"))).toBe("sankey");
+    expect(diagramIdOf(lines("graph TD"))).toBe("flowchart");
+    expect(diagramIdOf(lines("classDiagram"))).toBe("class");
     expect(diagramIdOf(lines("nonsense"))).toBeUndefined();
   });
   it("warns on every @pin line of a non-2D diagram", async () => {
@@ -53,9 +55,12 @@ describe("grammar: directives and routing", () => {
 });
 
 describe("hover docs", () => {
-  it("every diagram id has a non-empty description and no extras", () => {
-    expect(Object.keys(DIAGRAM_DOCS).sort()).toEqual([...DIAGRAM_IDS].sort());
-    for (const d of Object.values(DIAGRAM_DOCS)) expect(d.length).toBeGreaterThan(10);
+  it("every diagram id has a category and a non-empty summary", () => {
+    expect(Object.keys(DIAGRAM_CATALOG).sort()).toEqual([...DIAGRAM_TYPES].sort());
+    for (const id of DIAGRAM_TYPES) {
+      expect(DIAGRAM_CATALOG[id].aiSummary.length).toBeGreaterThan(10);
+      expect(diagramDoc(id)).toContain(DIAGRAM_CATALOG[id].category);
+    }
   });
   it("linkDoc lists all four target kinds", () => {
     for (const k of ["\"Payment Container\"", "project:", "share:", "template:"]) expect(LINK_DOC).toContain(k);

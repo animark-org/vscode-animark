@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { DIAGRAM_CATALOG as GENERATED } from "../src/catalog.generated";
 import DIAGRAM_CATALOG from "./fixtures/diagram-catalog.json";
 
 const root = path.resolve(__dirname, "..");
@@ -52,6 +53,12 @@ describe("TextMate grammar", () => {
     expect(header.test("animark tracing")).toBe(true);
     expect(header.test("flowchart LR")).toBe(true);
     expect(header.test("not a diagram")).toBe(false);
+  });
+
+  it("header rule covers every single-word alias of the generated catalog", () => {
+    for (const [id, e] of Object.entries(GENERATED)) {
+      for (const a of e.aliases.filter((x) => !/\s/.test(x))) expect(header.test(a), `${id}:${a}`).toBe(true);
+    }
   });
 
   it("header rule matches the first line of every catalog skeleton", () => {

@@ -1,5 +1,5 @@
 import * as vscode from "vscode";
-import { DIAGRAM_DOCS, DIAGRAM_IDS, diagramIdOf, headerIndex, LINK_DOC, pinDoc, ROUTING_DOC } from "./dsl-language";
+import { diagramDoc, diagramIdOf, headerIndex, LINK_DOC, pinDoc, ROUTING_DOC } from "./dsl-language";
 
 const md = (s: string) => new vscode.MarkdownString(s);
 
@@ -19,7 +19,7 @@ export function registerHover(): vscode.Disposable {
       }
       if (pos.line === headerIndex(lines)) {
         const id = diagramIdOf(lines);
-        if (id && (DIAGRAM_IDS as readonly string[]).includes(id)) return new vscode.Hover(md(`**${id}** — ${DIAGRAM_DOCS[id as keyof typeof DIAGRAM_DOCS]}`));
+        if (id) return new vscode.Hover(md(diagramDoc(id)));
       }
       const r = doc.getWordRangeAtPosition(pos, /\brouting(?=\s*:)/);
       return r ? new vscode.Hover(md(ROUTING_DOC), r) : undefined;
