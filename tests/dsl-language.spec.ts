@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { analyzeDsl } from "../src/analyze";
-import { DIAGRAM_DOCS, DIAGRAM_IDS, pinDoc, diagramIdOf, PIN_CURVED, PIN_DIAGRAMS, PIN_ORTHOGONAL, unsupportedPinLines } from "../src/dsl-language";
+import { DIAGRAM_DOCS, DIAGRAM_IDS, LINK_DOC, pinDoc, diagramIdOf, PIN_CURVED, PIN_DIAGRAMS, PIN_ORTHOGONAL, unsupportedPinLines } from "../src/dsl-language";
 import CATALOG from "./fixtures/diagram-catalog.json";
 
 const grammar = JSON.parse(readFileSync(path.resolve(__dirname, "../syntaxes/animark.tmLanguage.json"), "utf8"));
@@ -56,6 +56,9 @@ describe("hover docs", () => {
   it("every diagram id has a non-empty description and no extras", () => {
     expect(Object.keys(DIAGRAM_DOCS).sort()).toEqual([...DIAGRAM_IDS].sort());
     for (const d of Object.values(DIAGRAM_DOCS)) expect(d.length).toBeGreaterThan(10);
+  });
+  it("linkDoc lists all four target kinds", () => {
+    for (const k of ["\"Payment Container\"", "project:", "share:", "template:"]) expect(LINK_DOC).toContain(k);
   });
   it("pinDoc reflects per-type support", () => {
     expect(pinDoc("c4")).toContain("curved");

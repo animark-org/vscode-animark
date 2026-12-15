@@ -14,7 +14,7 @@
 - `animark.apiUrl` and `animark.apiKey` settings.
 - A `403 SSO_REQUIRED` response now explains that the organization enforces SSO and that a new API token is needed.
 - Completion for the 40 diagram names, `routing:` values and `@pin` (offered only for the 16 diagram types that support 2D pinning).
-- Hover docs for the diagram header (all 40 types), `@pin` lines (syntax and per-type support) and `routing:`.
+- Hover docs for the diagram header (all 40 types), `@pin` / `@link` lines (syntax, targets and per-type pin support) and `routing:`.
 - Highlighting for `@pin` / `@link` directives and `orthogonal` / `curved` / `straight` routing values.
 - A warning on `@pin` lines in diagram types that do not support 2D pinning (the directive has no effect there).
 - Snippets `amk-flow`, `amk-seq`, `amk-er`, `amk-c4`, and highlighting for layout hints.

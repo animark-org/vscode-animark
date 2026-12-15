@@ -125,3 +125,15 @@ export function pinDoc(id: string | undefined): string {
 }
 
 export const ROUTING_DOC = "**`routing:`** edge style — `orthogonal` (right-angle polyline), `curved` (cubic Bézier) or `straight`. Overrides the diagram's default for that edge.";
+
+/** 悬停 `@link` 行的说明 (与图型无关, 所有图型通用) */
+export const LINK_DOC = [
+  "**`@link <nodeId> <target>`** — make a node drill down into another diagram.",
+  "",
+  "- `@link Pay \"Payment Container\"` — match a project by name (same workspace / team).",
+  "- `@link Pay project:<projectId>` — bind to a project by exact id.",
+  "- `@link Pay share:<shareSlug>` — a publicly shared diagram.",
+  "- `@link Pay template:<slug>` — a built-in architecture template.",
+  "",
+  "Quote node ids that contain spaces. A later `@link` for the same node overrides an earlier one. An unparseable line is ignored.",
+].join("\n");
