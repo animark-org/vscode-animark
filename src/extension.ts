@@ -3,6 +3,7 @@ import { registerCodeLens } from "./codelens";
 import { registerCompletion } from "./completion";
 import { registerDiagnostics } from "./diagnostics";
 import { generateFromSelection } from "./generators/command";
+import { registerHover } from "./hover";
 import { PreviewManager } from "./preview";
 import { createClient } from "./service";
 
@@ -14,6 +15,7 @@ export function activate(context: vscode.ExtensionContext): void {
     preview,
     registerCodeLens(),
     registerCompletion(),
+    registerHover(),
     registerDiagnostics(client),
     vscode.commands.registerCommand("animark.openPreviewSide", () => preview.openForActiveEditor()),
     vscode.commands.registerCommand("animark.previewBlock", (uri: vscode.Uri, blockIndex: number) => preview.openBlock(uri, blockIndex)),

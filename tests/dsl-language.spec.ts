@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { analyzeDsl } from "../src/analyze";
-import { DIAGRAM_IDS, diagramIdOf, PIN_CURVED, PIN_DIAGRAMS, PIN_ORTHOGONAL, unsupportedPinLines } from "../src/dsl-language";
+import { DIAGRAM_DOCS, DIAGRAM_IDS, pinDoc, diagramIdOf, PIN_CURVED, PIN_DIAGRAMS, PIN_ORTHOGONAL, unsupportedPinLines } from "../src/dsl-language";
 import CATALOG from "./fixtures/diagram-catalog.json";
 
 const grammar = JSON.parse(readFileSync(path.resolve(__dirname, "../syntaxes/animark.tmLanguage.json"), "utf8"));
@@ -49,5 +49,18 @@ describe("grammar: directives and routing", () => {
   it("routing values are constants", () => {
     const re = new RegExp(grammar.repository.constants.match);
     for (const v of ["orthogonal", "curved"]) expect(re.test(v), v).toBe(true);
+  });
+});
+
+describe("hover docs", () => {
+  it("every diagram id has a non-empty description and no extras", () => {
+    expect(Object.keys(DIAGRAM_DOCS).sort()).toEqual([...DIAGRAM_IDS].sort());
+    for (const d of Object.values(DIAGRAM_DOCS)) expect(d.length).toBeGreaterThan(10);
+  });
+  it("pinDoc reflects per-type support", () => {
+    expect(pinDoc("c4")).toContain("curved");
+    expect(pinDoc("flowchart")).toContain("orthogonal");
+    expect(pinDoc("gantt")).toContain("no effect");
+    expect(pinDoc(undefined)).toContain("depends");
   });
 });

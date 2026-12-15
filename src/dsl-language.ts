@@ -61,3 +61,67 @@ export function unsupportedPinLines(lines: readonly string[]): { id: string; lin
   const hit = lines.flatMap((l, i) => (PIN_LINE.test(l) ? [i] : []));
   return hit.length ? { id, lines: hit } : undefined;
 }
+
+/** 图型一句话说明 (悬停图头时显示) */
+export const DIAGRAM_DOCS: Record<(typeof DIAGRAM_IDS)[number], string> = {
+  flowchart: "Generic process or algorithm branching. Use only when no more specific type fits.",
+  sequence: "Request / response interaction between actors in time order.",
+  state: "State machines and lifecycle transitions.",
+  pipeline: "CI/CD or build stages and gates.",
+  journey: "User journey with satisfaction scoring.",
+  decision: "Decision tree / rule evaluation.",
+  swimlane: "Cross-team or cross-role process with handoffs.",
+  kanban: "Work-in-progress board with columns and cards.",
+  dependency: "Package / service dependency graph; impact of upgrading a library.",
+  class: "OO class structure, inheritance and composition.",
+  er: "Database schema: tables and foreign keys.",
+  deployment: "Nodes, containers and artifacts deployed on infrastructure.",
+  component: "Components, interfaces and ports of one system.",
+  usecase: "Actors and use cases within a system boundary.",
+  package: "Package / namespace / module nesting.",
+  mindmap: "Brainstorm or concept hierarchy radiating from one root.",
+  wbs: "Work breakdown structure for project scope.",
+  org: "Organization chart / reporting lines.",
+  tree: "File / directory or generic hierarchical tree.",
+  fishbone: "Fishbone root-cause analysis by cause category.",
+  gantt: "Schedule with tasks, durations and dependencies.",
+  requirement: "SysML-style requirements and trace links.",
+  block: "Block diagram of subsystems and connections.",
+  ibd: "SysML internal block diagram with ports and flows.",
+  parametric: "SysML parametric constraints and equations.",
+  contextmap: "DDD context map: bounded contexts and relationship patterns.",
+  eventstorming: "Event storming: events, commands, aggregates and policies.",
+  c4: "C4 model: system context / container / component views.",
+  capabilitymap: "Business capability map by domain and maturity.",
+  gitgraph: "Branching, merge and release history.",
+  architecture: "Cloud-native topology: regions, multi-AZ, VPC, services and databases.",
+  timeline: "Chronological milestones, incident or release history.",
+  sankey: "Quantified flow between stages (traffic, cost, conversion).",
+  quadrant: "2x2 prioritisation (value vs effort, risk vs impact).",
+  wardley: "Strategic evolution of components along the value chain (genesis → commodity).",
+  lineage: "ETL / Kafka / Flink / lakehouse data flow and downstream impact.",
+  consensus: "Raft / Paxos leader election, quorum, 2PC / Saga / workflow mesh.",
+  blastradius: "Single points of failure, outage cascades, circuit-breaker isolation.",
+  chord: "Module coupling and circular-dependency detection between packages.",
+  tracing: "Microservice call latency / RPC timeout root cause (OTel / Jaeger spans).",
+};
+
+/** 悬停 `@pin` 行的说明 */
+export function pinDoc(id: string | undefined): string {
+  const support = id === undefined ? "Support depends on the diagram type."
+    : supportsPin(id) ? `\`${id}\` supports 2D pinning (${(PIN_CURVED as readonly string[]).includes(id) ? "curved" : "orthogonal"} edge routing is kept).`
+    : `\`${id}\` does not support 2D pinning: this line has no effect.`;
+  return [
+    "**`@pin <nodeId> (<x>, <y>)`** — fix a node's centre in layout coordinates; the rest of the diagram lays out around it.",
+    "",
+    "- Also accepted: `@pin id x=120 y=80`. Quote ids with spaces: `@pin \"api gateway\" (0, 0)`.",
+    "- Coordinates are clamped to ±20000. A later `@pin` for the same node overrides an earlier one.",
+    "- Dragging a node in the Web Studio rewrites this line in place.",
+    "",
+    support,
+    "",
+    `2D pinning: ${[...PIN_DIAGRAMS].join(", ")}.`,
+  ].join("\n");
+}
+
+export const ROUTING_DOC = "**`routing:`** edge style — `orthogonal` (right-angle polyline), `curved` (cubic Bézier) or `straight`. Overrides the diagram's default for that edge.";
