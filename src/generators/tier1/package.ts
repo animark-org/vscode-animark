@@ -91,8 +91,8 @@ export function generatePackage(input: GeneratorInput): OfflineResult {
     if (!ida || !idb) continue;
     const cyclic = inCycle.has(a) && inCycle.get(a) === inCycle.get(b);
     if (cyclic) cyc++;
-    lines.push(`${ida} -> ${idb} : ${cyclic ? `cycle ${n} imports` : `${n} imports`} { style: dashed${cyclic ? ", stroke: red500, weight: bold" : ""} }`);
+    lines.push(`${ida} -> ${idb} : ${cyclic ? `cycle ${n} imports` : `${n} imports`} { style: dashed${cyclic ? ", critical: true" : ""} }`);
   }
-  const notes = cyc > 0 ? [`${cycles.length} package-level circular dependenc${cycles.length === 1 ? "y" : "ies"} detected (red edges).`] : [];
+  const notes = cyc > 0 ? [`${cycles.length} package-level circular dependenc${cycles.length === 1 ? "y" : "ies"} detected (marked critical).`] : [];
   return { dsl: lines.join("\n") + "\n", notes };
 }

@@ -2,6 +2,7 @@
 import type { GeneratorInput, OfflineResult, ScannedFile } from "../types";
 import { GeneratorError } from "../types";
 import { label } from "../dsl-util";
+import { selectMainPath, PARTICLES } from "../main-path";
 
 export interface Row { [k: string]: string }
 
@@ -65,9 +66,8 @@ export function generateSankey(input: GeneratorInput): OfflineResult {
   const agg = new Map<string, number>();
   for (const [s, t, v] of links.slice(0, 80)) agg.set(`${label(s, 28)}\u0000${label(t, 28)}`, (agg.get(`${label(s, 28)}\u0000${label(t, 28)}`) ?? 0) + v);
   const max = Math.max(...agg.values());
-  for (const [k, v] of agg) {
-    const [s, t] = k.split("\u0000");
-    lines.push(`${s.replace(/[:,]/g, " ")} -> ${t.replace(/[:,]/g, " ")} : ${Number(v.toFixed(2))}${v >= max * 0.5 ? " { particles: true }" : ""}`);
-  }
+  const flows = [...agg].map(([k, v]) => ({ s: k.split("\u0000")[0], t: k.split("\u0000")[1], v }));
+  const main = selectMainPath(flows, (f) => (f.v >= max * 0.5 ? f.v : 0));
+  for (const f of flows) lines.push(`${f.s.replace(/[:,]/g, " ")} -> ${f.t.replace(/[:,]/g, " ")} : ${Number(f.v.toFixed(2))}${main.has(f) ? PARTICLES : ""}`);
   return { dsl: lines.join("\n") + "\n", notes: links.length > 80 ? ["Showing the first 80 links."] : [] };
 }

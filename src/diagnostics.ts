@@ -36,11 +36,12 @@ export function registerDiagnostics(client: AnimarkClient, onKeysChanged?: (fn: 
   const collection = vscode.languages.createDiagnosticCollection("animark");
   const timers = new Map<string, ReturnType<typeof setTimeout>>();
   const enabled = () => vscode.workspace.getConfiguration("animark").get<boolean>("diagnostics.enabled", true);
+  const style = () => vscode.workspace.getConfiguration("animark").get<boolean>("diagnostics.style", true);
 
   async function check(doc: vscode.TextDocument): Promise<void> {
     const version = doc.version;
     const specs: DiagnosticSpec[] = [];
-    for (const s of sourcesOf(doc)) specs.push(...(await analyzeDsl(s.dsl, s.offset, client)));
+    for (const s of sourcesOf(doc)) specs.push(...(await analyzeDsl(s.dsl, s.offset, client, { style: style() })));
     if (doc.isClosed || doc.version !== version) return; // 期间又被编辑: 交给下一轮
     collection.set(doc.uri, specs.map((s) => toDiagnostic(doc, s)));
   }
@@ -93,7 +94,7 @@ export function registerDiagnostics(client: AnimarkClient, onKeysChanged?: (fn: 
       collection.delete(doc.uri);
     }),
     vscode.workspace.onDidChangeConfiguration((e) => {
-      if (e.affectsConfiguration("animark.diagnostics.enabled") || affectsService(e)) for (const doc of vscode.workspace.textDocuments) schedule(doc);
+      if (e.affectsConfiguration("animark.diagnostics.enabled") || e.affectsConfiguration("animark.diagnostics.style") || affectsService(e)) for (const doc of vscode.workspace.textDocuments) schedule(doc);
     }),
     onKeysChanged?.(() => { for (const doc of vscode.workspace.textDocuments) schedule(doc); }) ?? { dispose() {} },
     { dispose: () => timers.forEach((t) => clearTimeout(t)) },

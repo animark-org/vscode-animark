@@ -225,6 +225,11 @@
           "type": "boolean",
           "default": true,
           "description": "Check diagrams with the AniMark service as you type and show errors and architecture warnings in the editor."
+        },
+        "animark.diagnostics.style": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Also ask the service for style findings (hard-coded colours, shapes, routing, `particles` limit, `current` / `critical` on diagram types that do not draw them) and show them as warnings or hints. Costs one extra validation request per check; endpoints that do not know the option are detected automatically. Needs `animark.diagnostics.enabled`."
         }
       }
     }
@@ -239,8 +244,8 @@
     "package": "vsce package",
     "publish:vscode": "vsce publish",
     "publish:ovsx": "ovsx publish",
-    "sync-catalog": "node scripts/sync-catalog.mjs",
-    "check-catalog": "node scripts/sync-catalog.mjs --check"
+    "sync-capabilities": "node scripts/sync-capabilities.mjs",
+    "check-capabilities": "node scripts/sync-capabilities.mjs --check"
   },
   "galleryBanner": {
     "color": "#0f172a",

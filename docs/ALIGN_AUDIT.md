@@ -411,6 +411,18 @@
   - **B** 在服务端加一个 `lint_style` 工具，或让 `validate_dsl` 带一个 `style: true` 的参数。扩展不用带规则，也不会漂移，但每次诊断多一次请求，要算进限流。
 - 我倾向 **B**，与「瘦客户端」的方向一致，但这是你要决定的产品选择，所以没有放进 6.2。
 
+### 6.5 批次 14b 的补充：扩展本地的三条 warning，以后移到服务端
+
+14b 之后，`validate_dsl` 带 `style: true` 就能返回规则包的 7 条样式规则（animark-web PR #34，`c42ebaae`），扩展用 `animark.diagnostics.style`（默认开）请求它们，并原样显示。规则包里**没有**下面三条，所以扩展在本地补了 `src/semantic-lint.ts`：
+
+| 本地 code | 触发 | 服务端现状 | 建议移到服务端的做法 |
+| --- | --- | --- | --- |
+| `invalid-status` | `status:` 的值不在该图型的取值表里（`statusValues.kind` 为 `enum` 或 `aliased`） | blastradius / tracing 是解析错误 `INVALID_ATTRIBUTE`（扩展按同一行去重）；capabilitymap 静默回退 | 规则包加 `invalid-status`，读 `status-values.ts`；capabilitymap 给 warning |
+| `max-particle-edges` | 带 `particles: true` 的连线超过 `maxParticleEdges` | **有**，但只在 `style: true` 时；旧 runner 没有 | 扩展只在服务端没报同名 code 时才本地补，所以不会重复；旧 runner 仍靠本地 |
+| `critical-with-error` | 同一个元素上 `critical: true` 与 `status: error`（或 `failed` / `failure` / `fail`） | 不告警，渲染叠加 | 规则包加 `critical-with-error` |
+
+移走之后，本地实现可以删掉：扩展已经按 code 去重，服务端一旦返回同名规则，本地那条自动不再出现。
+
 ### 6.4 导出和主题怎么做（供 14c 使用）
 
 **主题：**

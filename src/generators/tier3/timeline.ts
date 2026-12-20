@@ -38,7 +38,7 @@ export function generateTimeline(input: GeneratorInput): OfflineResult {
     const head = r.ver ? `v${r.ver.replace(/^v/i, "")}` : r.date;
     const evs = r.events.slice(0, 3).map((e) => label(e, 40).replace(/[:{}]/g, " "));
     const major = /\.0\.0$/.test(r.ver) || r.events.some((e) => /breaking/i.test(e));
-    const props = i === shown.length - 1 ? " { isActive: true }" : major ? " { isCrit: true }" : "";
+    const props = i === shown.length - 1 ? " { current: true }" : major ? " { critical: true }" : "";
     lines.push(`    ${r.date.slice(0, 7)} ${head} : ${evs.length ? evs.join(" : ") : "Release"}${props}`);
   });
   return { dsl: lines.join("\n") + "\n", notes: rel.length > 24 ? ["Showing the latest 24 releases."] : [] };

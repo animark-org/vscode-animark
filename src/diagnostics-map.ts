@@ -1,10 +1,14 @@
 // 服务端 DslIssue / lint 结果 → 编辑器诊断范围 (纯函数, 不依赖 vscode)。
+import { headerIndex } from "./dsl-language";
 
 export interface IssueLike {
   line?: number;
   column?: number;
   code?: string;
   message: string;
+  /** 样式规则 (validate_dsl style: true) 带来的严重度与修复建议; 缺省按 warning 显示 */
+  severity?: string;
+  fix?: string;
 }
 
 export interface DiagnosticSpec {
@@ -17,13 +21,9 @@ export interface DiagnosticSpec {
   message: string;
 }
 
-/** 首个非空、非注释行 (图表头声明), 无行号的诊断落在这里 */
+/** 图表头声明所在行 (规则与服务端 header-guard 一致: 跳过 frontmatter、空行、`//` `%%` `'` 注释), 无行号的诊断落在这里 */
 export function headerLineIndex(dslLines: readonly string[]): number {
-  const i = dslLines.findIndex((l) => {
-    const t = l.trim();
-    return t !== "" && !t.startsWith("//") && !t.startsWith("%%");
-  });
-  return i < 0 ? 0 : i;
+  return Math.max(0, headerIndex(dslLines));
 }
 
 /**
@@ -71,5 +71,12 @@ export function lintToDiagnostics(
       dslLines,
       lineOffset,
     ),
+  );
+}
+
+/** validate_dsl 的 warnings → 诊断: 样式规则带 severity (info / warning) 与 fix, 其余按 warning */
+export function warningsToDiagnostics(warnings: readonly IssueLike[], dslLines: readonly string[], lineOffset = 0): DiagnosticSpec[] {
+  return warnings.flatMap((w) =>
+    issuesToDiagnostics([{ ...w, message: w.fix ? `${w.message}\nFix: ${w.fix}` : w.message }], w.severity === "info" ? "info" : "warning", dslLines, lineOffset),
   );
 }

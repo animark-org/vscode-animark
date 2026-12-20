@@ -21,6 +21,10 @@ export interface DslIssue {
   column?: number;
   code?: string;
   message: string;
+  /** 样式规则 (validate_dsl style: true) 的严重度 / 修复建议 / 说明页 */
+  severity?: string;
+  fix?: string;
+  docs?: string;
 }
 
 export interface ValidationResult {
@@ -100,6 +104,8 @@ export class AnimarkClient {
   private readonly cooldown = new Map<string, number>();
   /** 不认识 locale 参数的端点 (旧版 runner): 之后不再带 locale */
   private readonly noLocale = new Set<string>();
+  /** 不认识 style 参数的端点 (旧版 runner): 之后不再带 style */
+  private readonly noStyle = new Set<string>();
 
   constructor(
     private readonly settings: () => { apiUrl?: string; apiKey?: string },
@@ -139,16 +145,34 @@ export class AnimarkClient {
     };
   }
 
-  /** 同一份 DSL 已经请求过渲染时直接复用其校验结论, 省一次限流额度 */
-  async validate(dsl: string): Promise<ValidationResult> {
+  /**
+   * 同一份 DSL 已经请求过渲染时直接复用其校验结论, 省一次限流额度。
+   * style: true 时改走 validate_dsl (渲染结果不含样式规则的 warning); 端点不认识 style 参数 (旧 runner) 时去掉重试一次并记住。
+   */
+  async validate(dsl: string, options: { style?: boolean } = {}): Promise<ValidationResult> {
     const config = resolveServiceConfig(this.settings());
-    for (const theme of ["light", "dark"] as const) {
-      for (const withLocale of [true, false]) {
-        const hit = this.cache.get(this.key(config, "render_diagram", this.renderArgs(dsl, theme, withLocale)));
-        if (hit) return this.validationOf(await hit);
+    const style = options.style === true && !this.noStyle.has(config.apiUrl);
+    if (!style) {
+      for (const theme of ["light", "dark"] as const) {
+        for (const withLocale of [true, false]) {
+          const hit = this.cache.get(this.key(config, "render_diagram", this.renderArgs(dsl, theme, withLocale)));
+          if (hit) return this.validationOf(await hit);
+        }
       }
+      return this.validationOf(await this.call("validate_dsl", { dsl }));
     }
-    return this.validationOf(await this.call("validate_dsl", { dsl }));
+    try {
+      return this.validationOf(await this.call("validate_dsl", { dsl, style: true }));
+    } catch (e) {
+      if (!(e instanceof RemoteError && e.invalidParams)) throw e;
+      this.noStyle.add(config.apiUrl);
+      return this.validate(dsl);
+    }
+  }
+
+  /** 该端点是否已知不支持 style (此时扩展本地补语义 warning) */
+  styleUnsupported(): boolean {
+    return this.noStyle.has(resolveServiceConfig(this.settings()).apiUrl);
   }
 
   async lint(dsl: string): Promise<LintResult> {
@@ -160,6 +184,16 @@ export class AnimarkClient {
   async listTypes(): Promise<DiagramTypeInfo[]> {
     const d = await this.call("list_diagram_types", {});
     return Array.isArray(d.types) ? (d.types as DiagramTypeInfo[]) : [];
+  }
+
+  /** list_diagram_types 的完整响应 (类型 + capabilities), 由 capabilities.ts 校验后采用; 与 listTypes 共用同一份缓存 */
+  listCapabilities(): Promise<Record<string, unknown>> {
+    return this.call("list_diagram_types", {});
+  }
+
+  /** 当前端点的规范地址 (能力数据按它缓存); 配置不合法时抛 RemoteError */
+  endpoint(): string {
+    return resolveServiceConfig(this.settings()).apiUrl;
   }
 
   private validationOf(d: Record<string, unknown>): ValidationResult {

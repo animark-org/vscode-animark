@@ -1,7 +1,7 @@
 {
   "amk-tracing": {
     "prefix": "amk-tracing",
-    "description": "AniMark Distributed tracing waterfall (V3.2)",
+    "description": "AniMark Distributed tracing waterfall",
     "body": [
       "tracing",
       "title ${1:Order query trace}",
@@ -14,7 +14,7 @@
   },
   "amk-blast": {
     "prefix": "amk-blast",
-    "description": "AniMark Blast radius / fault tree (V3.2)",
+    "description": "AniMark Blast radius / fault tree",
     "body": [
       "blastRadius",
       "title ${1:Blast radius}",
@@ -33,7 +33,7 @@
   },
   "amk-lineage": {
     "prefix": "amk-lineage",
-    "description": "AniMark Data lineage (V3.2)",
+    "description": "AniMark Data lineage",
     "body": [
       "lineage",
       "title ${1:Data lineage}",
@@ -52,7 +52,7 @@
   },
   "amk-arch": {
     "prefix": "amk-arch",
-    "description": "AniMark Cloud architecture (V3.2)",
+    "description": "AniMark Cloud architecture",
     "body": [
       "architecture",
       "title ${1:Cloud architecture}",
@@ -69,7 +69,7 @@
   },
   "amk-wardley": {
     "prefix": "amk-wardley",
-    "description": "AniMark Wardley map (V3.2)",
+    "description": "AniMark Wardley map",
     "body": [
       "wardley",
       "title ${1:Strategy map}",
@@ -86,7 +86,7 @@
   },
   "amk-consensus": {
     "prefix": "amk-consensus",
-    "description": "AniMark Consensus / workflow mesh (V3.2)",
+    "description": "AniMark Consensus / workflow mesh",
     "body": [
       "consensus",
       "title ${1:Majority log replication}",
@@ -105,7 +105,7 @@
   },
   "amk-chord": {
     "prefix": "amk-chord",
-    "description": "AniMark Chord coupling diagram (V3.2)",
+    "description": "AniMark Chord coupling diagram",
     "body": [
       "chord",
       "title ${1:Service coupling}",
@@ -120,7 +120,7 @@
   },
   "amk-sankey": {
     "prefix": "amk-sankey",
-    "description": "AniMark Sankey flow (V3.2)",
+    "description": "AniMark Sankey flow",
     "body": [
       "sankey",
       "title ${1:Traffic split}",
@@ -183,6 +183,452 @@
       "person user [${2:Customer}]",
       "system shop [${3:Online shop}]",
       "user -> shop : ${4:Places orders}",
+      "$0"
+    ]
+  },
+  "amk-state": {
+    "prefix": "amk-state",
+    "description": "AniMark State (minimal example)",
+    "body": [
+      "state",
+      "title ${1:示例状态机}",
+      "",
+      "node idle : 空闲",
+      "node running : 运行中",
+      "",
+      "idle -> running : 启动",
+      "running -> idle : 停止",
+      "$0"
+    ]
+  },
+  "amk-pipeline": {
+    "prefix": "amk-pipeline",
+    "description": "AniMark Pipeline (minimal example)",
+    "body": [
+      "pipeline",
+      "title ${1:示例流水线}",
+      "",
+      "node build : 构建 { layer: 1 }",
+      "node test : 测试 { layer: 2 }",
+      "node deploy : 发布 { layer: 3 }",
+      "",
+      "build -> test",
+      "test -> deploy",
+      "$0"
+    ]
+  },
+  "amk-journey": {
+    "prefix": "amk-journey",
+    "description": "AniMark Journey (minimal example)",
+    "body": [
+      "journey",
+      "title ${1:示例旅程}",
+      "",
+      "node discover : 发现产品 { layer: 1 }",
+      "node buy : 下单购买 { layer: 2 }",
+      "",
+      "discover -> buy",
+      "$0"
+    ]
+  },
+  "amk-decision": {
+    "prefix": "amk-decision",
+    "description": "AniMark Decision (minimal example)",
+    "body": [
+      "decision",
+      "title ${1:示例决策}",
+      "",
+      "node start : 收到请求 { shape: pill }",
+      "node check : 是否合法? { shape: diamond }",
+      "node ok : 处理",
+      "node reject : 拒绝",
+      "",
+      "start -> check",
+      "check -> ok : 是",
+      "check -> reject : 否",
+      "$0"
+    ]
+  },
+  "amk-swimlane": {
+    "prefix": "amk-swimlane",
+    "description": "AniMark Swimlane (minimal example)",
+    "body": [
+      "swimlane",
+      "title ${1:示例泳道}",
+      "",
+      "box lane_a : 前台 {",
+      "    node a1 : 提交申请",
+      "}",
+      "box lane_b : 后台 {",
+      "    node b1 : 审核",
+      "}",
+      "",
+      "a1 -> b1",
+      "$0"
+    ]
+  },
+  "amk-kanban": {
+    "prefix": "amk-kanban",
+    "description": "AniMark Kanban (minimal example)",
+    "body": [
+      "kanban",
+      "title ${1:示例看板}",
+      "",
+      "column todo : Todo {",
+      "    card c1 : 编写文档",
+      "}",
+      "column doing : Doing {",
+      "    card c2 : 开发功能",
+      "}",
+      "$0"
+    ]
+  },
+  "amk-dependency": {
+    "prefix": "amk-dependency",
+    "description": "AniMark Dependency (minimal example)",
+    "body": [
+      "dependency",
+      "title ${1:示例依赖}",
+      "",
+      "node web : Web { layer: 1 }",
+      "node api : API { layer: 2 }",
+      "node db : DB { layer: 3 }",
+      "",
+      "web -> api",
+      "api -> db",
+      "$0"
+    ]
+  },
+  "amk-class": {
+    "prefix": "amk-class",
+    "description": "AniMark Class (minimal example)",
+    "body": [
+      "class",
+      "title ${1:示例类图}",
+      "",
+      "class Animal {",
+      "    +name: string",
+      "    +speak(): void",
+      "}",
+      "class Dog {",
+      "    +fetch(): void",
+      "}",
+      "",
+      "Dog --|> Animal",
+      "$0"
+    ]
+  },
+  "amk-deployment": {
+    "prefix": "amk-deployment",
+    "description": "AniMark Deployment (minimal example)",
+    "body": [
+      "deployment",
+      "title ${1:示例部署}",
+      "",
+      "node user : 用户 { shape: circle }",
+      "node lb : 负载均衡",
+      "node app : 应用服务",
+      "",
+      "user -> lb",
+      "lb -> app",
+      "$0"
+    ]
+  },
+  "amk-component": {
+    "prefix": "amk-component",
+    "description": "AniMark Component (minimal example)",
+    "body": [
+      "component",
+      "title ${1:示例组件}",
+      "",
+      "node controller : Controller",
+      "node service : Service",
+      "node repo : Repository",
+      "",
+      "controller -> service",
+      "service -> repo",
+      "$0"
+    ]
+  },
+  "amk-usecase": {
+    "prefix": "amk-usecase",
+    "description": "AniMark Usecase (minimal example)",
+    "body": [
+      "usecase",
+      "title ${1:示例用例}",
+      "",
+      "actor User : 用户",
+      "usecase Login : 登录",
+      "",
+      "User -> Login",
+      "$0"
+    ]
+  },
+  "amk-package": {
+    "prefix": "amk-package",
+    "description": "AniMark Package (minimal example)",
+    "body": [
+      "package",
+      "title ${1:示例包图}",
+      "",
+      "node core : core",
+      "node utils : utils",
+      "",
+      "core -> utils",
+      "$0"
+    ]
+  },
+  "amk-mindmap": {
+    "prefix": "amk-mindmap",
+    "description": "AniMark Mindmap (minimal example)",
+    "body": [
+      "mindmap",
+      "title ${1:示例脑图}",
+      "",
+      "root : 主题",
+      "    a : 分支 A",
+      "        a1 : 子项 A1",
+      "    b : 分支 B",
+      "$0"
+    ]
+  },
+  "amk-wbs": {
+    "prefix": "amk-wbs",
+    "description": "AniMark WBS (minimal example)",
+    "body": [
+      "wbs",
+      "title ${1:示例 WBS}",
+      "",
+      "project : 1.0 项目",
+      "    init : 1.1 启动",
+      "    build : 1.2 实施",
+      "$0"
+    ]
+  },
+  "amk-org": {
+    "prefix": "amk-org",
+    "description": "AniMark Org (minimal example)",
+    "body": [
+      "org",
+      "title ${1:示例组织}",
+      "",
+      "node ceo : CEO { layer: 1 }",
+      "node cto : CTO { layer: 2 }",
+      "node cfo : CFO { layer: 2 }",
+      "",
+      "ceo -> cto",
+      "ceo -> cfo",
+      "$0"
+    ]
+  },
+  "amk-tree": {
+    "prefix": "amk-tree",
+    "description": "AniMark Tree (minimal example)",
+    "body": [
+      "tree",
+      "title ${1:示例树}",
+      "",
+      "root 根节点",
+      "    child1 : 子节点 1",
+      "    child2 : 子节点 2",
+      "$0"
+    ]
+  },
+  "amk-fishbone": {
+    "prefix": "amk-fishbone",
+    "description": "AniMark Fishbone (minimal example)",
+    "body": [
+      "fishbone",
+      "title ${1:示例鱼骨图}",
+      "",
+      "root : 问题现象",
+      "    man : 人员",
+      "        m1 : 培训不足",
+      "    machine : 设备",
+      "        e1 : 老化",
+      "$0"
+    ]
+  },
+  "amk-gantt": {
+    "prefix": "amk-gantt",
+    "description": "AniMark Gantt (minimal example)",
+    "body": [
+      "gantt",
+      "title ${1:示例排期}",
+      "",
+      "box phase1 : 阶段一 {",
+      "    t1 : 需求分析, 2026-06-01, 5d",
+      "    t2 : 开发, after t1, 10d",
+      "}",
+      "$0"
+    ]
+  },
+  "amk-requirement": {
+    "prefix": "amk-requirement",
+    "description": "AniMark Requirement (minimal example)",
+    "body": [
+      "requirement",
+      "title ${1:示例需求}",
+      "",
+      "requirement req1 : 系统必须在 1 秒内响应。 {",
+      "    id: REQ-1, risk: High, verifyMethod: Test",
+      "}",
+      "requirement req2 : 系统必须支持 1000 并发。 {",
+      "    id: REQ-2, risk: Medium, verifyMethod: Test",
+      "}",
+      "",
+      "req1 -> req2",
+      "$0"
+    ]
+  },
+  "amk-block": {
+    "prefix": "amk-block",
+    "description": "AniMark Block (minimal example)",
+    "body": [
+      "block",
+      "title ${1:示例区块}",
+      "",
+      "config { columns: 2 }",
+      "",
+      "node a : 模块 A",
+      "node b : 模块 B",
+      "",
+      "a -> b",
+      "$0"
+    ]
+  },
+  "amk-ibd": {
+    "prefix": "amk-ibd",
+    "description": "AniMark IBD (minimal example)",
+    "body": [
+      "ibd",
+      "title ${1:示例 IBD}",
+      "",
+      "box sensor : 传感器 {",
+      "    node s_out : OUT { shape: port }",
+      "}",
+      "box ctrl : 控制器 {",
+      "    node c_in : IN { shape: port }",
+      "}",
+      "",
+      "s_out -> c_in : 数据",
+      "$0"
+    ]
+  },
+  "amk-parametric": {
+    "prefix": "amk-parametric",
+    "description": "AniMark Parametric (minimal example)",
+    "body": [
+      "parametric",
+      "title ${1:示例参数图}",
+      "",
+      "node v : 速度v { shape: value }",
+      "node t : 时间t { shape: value }",
+      "node d : 距离d { shape: value }",
+      "",
+      "v -> d",
+      "t -> d",
+      "$0"
+    ]
+  },
+  "amk-contextmap": {
+    "prefix": "amk-contextmap",
+    "description": "AniMark Context Map (minimal example)",
+    "body": [
+      "contextmap",
+      "title ${1:示例上下文映射}",
+      "",
+      "context order : 订单上下文 { domainType: core, team: 交易团队, subtitle: 下单与订单流转 }",
+      "context payment : 支付上下文 { domainType: supporting, team: 支付团队 }",
+      "",
+      "order -> payment : 发起支付 { upstream: U/OHS, downstream: D/ACL }",
+      "$0"
+    ]
+  },
+  "amk-eventstorming": {
+    "prefix": "amk-eventstorming",
+    "description": "AniMark Event Storming (minimal example)",
+    "body": [
+      "eventstorming",
+      "title ${1:示例事件风暴}",
+      "",
+      "actor buyer : 买家 { layer: 0 }",
+      "command submit : 提交订单 { layer: 1 }",
+      "aggregate order : Order 聚合 { layer: 2 }",
+      "event created : 订单已创建 { layer: 3 }",
+      "policy reserve_policy : 库存扣减策略 { layer: 4 }",
+      "",
+      "buyer -> submit",
+      "submit -> order",
+      "order -> created",
+      "created -> reserve_policy",
+      "$0"
+    ]
+  },
+  "amk-capabilitymap": {
+    "prefix": "amk-capabilitymap",
+    "description": "AniMark Capability Map (minimal example)",
+    "body": [
+      "capabilitymap",
+      "title ${1:示例业务能力地图}",
+      "",
+      "domain front \"前台渠道域\" {",
+      "    capability mobile : 手机应用 { status: core, maturity: L4, system: MobileApp, owner: 渠道团队 }",
+      "    capability web : 官方网站 { status: healthy, maturity: L3, system: WebPortal, owner: 渠道团队 }",
+      "}",
+      "",
+      "domain core \"核心业务域\" {",
+      "    capability order : 订单管理 { status: modernize, maturity: L2, system: OrderCore, owner: 交易团队 }",
+      "    capability pay : 支付结算 { status: risk, maturity: L2, system: PayHub, owner: 支付团队 }",
+      "}",
+      "$0"
+    ]
+  },
+  "amk-gitgraph": {
+    "prefix": "amk-gitgraph",
+    "description": "AniMark Git Graph (minimal example)",
+    "body": [
+      "gitgraph",
+      "title ${1:示例分支演进}",
+      "",
+      "commit id: \"init\"",
+      "branch develop",
+      "commit id: \"feat\"",
+      "checkout main",
+      "merge develop tag: \"v1.0.0\"",
+      "$0"
+    ]
+  },
+  "amk-timeline": {
+    "prefix": "amk-timeline",
+    "description": "AniMark Timeline (minimal example)",
+    "body": [
+      "timeline",
+      "title ${1:示例路线图}",
+      "",
+      "section 阶段一",
+      "    2024 : 项目启动 : 原型验证",
+      "section 阶段二",
+      "    2025 : 正式发布 { critical: true }",
+      "    2026 : 规模化推广 { current: true }",
+      "$0"
+    ]
+  },
+  "amk-quadrant": {
+    "prefix": "amk-quadrant",
+    "description": "AniMark Quadrant Chart (minimal example)",
+    "body": [
+      "quadrant",
+      "title ${1:示例优先级矩阵}",
+      "x-axis 低投入 --> 高投入",
+      "y-axis 低价值 --> 高价值",
+      "quadrant-1 战略攻坚",
+      "quadrant-2 快速见效",
+      "quadrant-3 审慎暂缓",
+      "quadrant-4 避免投入",
+      "缓存优化: [0.25, 0.8] { current: true, tag: P0 }",
+      "分库分表: [0.8, 0.85] { critical: true }",
+      "报表重写: [0.3, 0.2]",
       "$0"
     ]
   }

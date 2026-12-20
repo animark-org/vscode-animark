@@ -1,15 +1,17 @@
 import { afterAll, describe, expect, it, vi } from "vitest";
-import DIAGRAM_CATALOG from "./fixtures/diagram-catalog.json";
+import { SNAPSHOT } from "../src/capabilities";
 import { cleanupFixtures, expectValid, headlessValidate, inputFor } from "./gen-fixture";
 import { generateTraceOffline, parseTraceJson } from "../src/generators/tier2/trace-json";
 import { MAX_CONTEXT_CHARS, summarizeContext } from "../src/generators/tier2/context-summarizer";
 import { completeViaEndpoint, NoModelAvailableError, resolveEndpoint, selectChannel } from "../src/generators/tier2/llm-adapter";
-import { AI_SPECS, buildPrompt, extractDsl } from "../src/generators/tier2/prompts";
+import { AI_SPECS, buildPrompt, extractDsl, normalizeSkeleton } from "../src/generators/tier2/prompts";
 import { generateWithLlm } from "../src/generators/tier2/ai-generator";
 import { runGenerator } from "../src/generators/run";
 import type { GeneratorId } from "../src/generators/types";
 
 afterAll(cleanupFixtures);
+
+const DIAGRAM_CATALOG = SNAPSHOT.types;
 
 const jaeger = JSON.stringify({
   data: [{
@@ -145,17 +147,38 @@ describe("prompts", () => {
       expect(p).toContain("CTX");
     }
   });
-  it("separates new (#27–#40) and legacy keyword rules without mixing", () => {
-    for (const id of ["tracing", "lineage", "blastradius"] as const) {
+  it("teaches one semantic vocabulary for every diagram type, with no old / new split and no version label", () => {
+    for (const id of ids) {
       const p = buildPrompt(AI_SPECS[id], "", "d");
-      expect(p).toMatch(/Use the V3\.2 keywords `current: true`/);
-      expect(p).toMatch(/Do NOT use isActive or isCrit/);
+      expect(p, id).not.toMatch(/V3\.2|legacy keywords|Use the legacy|Do NOT use `current:`|isActive: true|isCrit: true/);
+      expect(p, id).toContain("Never write colours or emphasis");
+      expect(p, id).toContain("no fill, stroke, color, weight, isActive or isCrit");
+      expect(p, id).toContain("Do not write a `version` line.");
+      expect(p, id).toContain("`shape: diamond` is only for decisions or gates");
+      expect(p, id).toContain("at most once per diagram");
+      expect(p, id).toContain("Never put it together with `status: error`");
+      expect(p, id).toContain(`at most ${SNAPSHOT.maxParticleEdges} per diagram`);
     }
-    for (const id of ["sequence", "flowchart", "decision", "state", "c4", "component", "contextmap"] as const) {
-      const p = buildPrompt(AI_SPECS[id], "", "d");
-      expect(p).toMatch(/Use the legacy keywords `isActive: true` and `isCrit: true`/);
-      expect(p).toMatch(/Do NOT use `current:` or `critical:`/);
-    }
+  });
+  it("states what this diagram type draws, from the capability data", () => {
+    const p = buildPrompt(AI_SPECS.blastradius, "", "d");
+    expect(p).toContain("In `blastradius` diagrams: `current` on nodes only; `critical` on nodes only; `particles` supported on connectors; `status:` only fatal | degraded | healthy | tripped");
+    expect(buildPrompt(AI_SPECS.sequence, "", "d")).toContain("`particles` NOT drawn (never write it)");
+    expect(buildPrompt(AI_SPECS.tracing, "", "d")).toContain("`particles` flows by itself");
+    // a service that raised the limit changes the prompt, nothing is hard-coded
+    const bigger = { ...SNAPSHOT, maxParticleEdges: 9 };
+    expect(buildPrompt(AI_SPECS.flowchart, "", "d", "", bigger)).toContain("at most 9 per diagram");
+  });
+  it("normalises an old-style skeleton before it goes into the prompt", () => {
+    const old = "timeline\nversion 3.0.0\nsection a\n    2025 : x { isCrit: true }\n    2026 : y { isActive: true }";
+    const p = buildPrompt(AI_SPECS.flowchart, "", "d", old);
+    expect(p).toContain("2025 : x { critical: true }");
+    expect(p).toContain("2026 : y { current: true }");
+    expect(p).not.toMatch(/^version 3/m);
+    expect(normalizeSkeleton(old)).not.toMatch(/isCrit|isActive|version/);
+  });
+  it("no task text asks for colours or the old keys", () => {
+    for (const spec of Object.values(AI_SPECS)) expect(spec.task, spec.id).not.toMatch(/isActive|isCrit|stroke|fill|colou?r:/);
   });
   it("extracts fenced DSL from chatty replies", () => {
     expect(extractDsl("Sure!\n```animark\nflowchart\nnode a : A\n```\nEnjoy")).toBe("flowchart\nnode a : A\n");

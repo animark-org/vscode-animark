@@ -28,10 +28,11 @@ export async function inputFor(files: Record<string, string>, pick?: string[], n
   return { scan: await scanPaths(selected), targetName: name };
 }
 
-/** 零错误断言: 返回告警供进一步检查 */
+/** 零错误且零语义 warning 断言 (旧写法 / 颜色 / 图型不画的标记 / 非法 status / 粒子超限 / critical 叠 status: error) */
 export async function expectValid(dsl: string): Promise<{ warnings: Array<{ code?: string; message: string }> }> {
   const out = validateDslOffline(dsl);
   if (!out.valid || out.errors.length) throw new Error(`DSL invalid: ${JSON.stringify(out.errors)}\n---\n${dsl}`);
+  if (out.warnings?.length) throw new Error(`Semantic warnings: ${JSON.stringify(out.warnings)}\n---\n${dsl}`);
   return { warnings: out.warnings ?? [] };
 }
 

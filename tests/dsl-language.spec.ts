@@ -2,21 +2,22 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { analyzeDsl } from "../src/analyze";
-import { DIAGRAM_CATALOG, DIAGRAM_TYPES, LINK_DOC, PIN_CURVED_TYPES, PIN_ORTHOGONAL_TYPES, PIN_SUPPORTED_TYPES, diagramDoc, diagramIdOf, pinDoc, unsupportedPinLines } from "../src/dsl-language";
-import CATALOG from "./fixtures/diagram-catalog.json";
+import { SNAPSHOT } from "../src/capabilities";
+import { LINK_DOC, diagramDoc, diagramIdOf, diagramTypes, pinDoc, pinTypes, unsupportedPinLines } from "../src/dsl-language";
 
 const grammar = JSON.parse(readFileSync(path.resolve(__dirname, "../syntaxes/animark.tmLanguage.json"), "utf8"));
 const lines = (s: string) => s.split("\n");
 
 describe("diagram id list", () => {
-  it("matches the 40-type catalog fixture exactly", () => {
-    expect([...DIAGRAM_TYPES].sort()).toEqual(CATALOG.map((c: { id: string }) => c.id).sort());
+  it("comes from the capability data: all 40 types", () => {
+    expect(diagramTypes()).toHaveLength(40);
+    expect(diagramTypes().map((t) => t.id)).toEqual(SNAPSHOT.types.map((t) => t.id));
   });
   it("pin set is the 16 types (5 curved + 11 orthogonal), all valid ids", () => {
-    expect(PIN_CURVED_TYPES).toHaveLength(5);
-    expect(PIN_ORTHOGONAL_TYPES).toHaveLength(11);
-    expect(PIN_SUPPORTED_TYPES).toHaveLength(16);
-    for (const id of PIN_SUPPORTED_TYPES) expect(DIAGRAM_TYPES).toContain(id);
+    expect(pinTypes()).toHaveLength(16);
+    expect(SNAPSHOT.types.filter((t) => t.edgeStyle === "curved")).toHaveLength(5);
+    expect(SNAPSHOT.types.filter((t) => t.edgeStyle === "orthogonal")).toHaveLength(11);
+    for (const id of pinTypes()) expect(SNAPSHOT.byId.has(id)).toBe(true);
   });
 });
 
@@ -55,11 +56,11 @@ describe("grammar: directives and routing", () => {
 });
 
 describe("hover docs", () => {
-  it("every diagram id has a category and a non-empty summary", () => {
-    expect(Object.keys(DIAGRAM_CATALOG).sort()).toEqual([...DIAGRAM_TYPES].sort());
-    for (const id of DIAGRAM_TYPES) {
-      expect(DIAGRAM_CATALOG[id].aiSummary.length).toBeGreaterThan(10);
-      expect(diagramDoc(id)).toContain(DIAGRAM_CATALOG[id].category);
+  it("every diagram id has a label, a category and a use case", () => {
+    for (const t of diagramTypes()) {
+      expect(t.useCase.length).toBeGreaterThan(10);
+      expect(diagramDoc(t.id)).toContain(t.label);
+      expect(diagramDoc(t.id)).toContain(t.category);
     }
   });
   it("linkDoc lists all four target kinds", () => {

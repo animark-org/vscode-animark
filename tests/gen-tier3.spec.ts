@@ -101,7 +101,7 @@ describe("timeline", () => {
     }));
     expect(dsl).toMatch(/section 2024/);
     expect(dsl).toMatch(/v1\.0\.0 : First release/);
-    expect(dsl).toMatch(/v2\.0\.0 .*\{ isActive: true \}/);
+    expect(dsl).toMatch(/v2\.0\.0 .*\{ current: true \}/);
     await expectValid(dsl);
   });
 });
