@@ -6,9 +6,9 @@ Write diagrams as text in `.animark` / `.amk` files or Markdown, preview them be
 
 > **Network use.** This extension is a thin client. Diagrams are rendered, validated and linted by the AniMark service, so their text is sent over HTTPS to `animark.apiUrl` (default `https://www.animark.org/api/mcp`). This happens when you preview, export or lint, and automatically for open `.animark` files and `animark` Markdown blocks while diagnostics are enabled. Use a private endpoint, or set `animark.diagnostics.enabled` to `false`, if that is not acceptable for your content.
 
-![AniMark preview, Paper Light theme](docs/screenshots/readme/preview-paper-light.png)
+![AniMark preview, Paper Light theme](https://raw.githubusercontent.com/animark-org/vscode-animark/main/docs/screenshots/readme/preview-paper-light.png)
 
-![AniMark preview, Paper Dark theme](docs/screenshots/readme/preview-paper-dark.png)
+![AniMark preview, Paper Dark theme](https://raw.githubusercontent.com/animark-org/vscode-animark/main/docs/screenshots/readme/preview-paper-dark.png)
 
 *The preview renders with the Paper theme, light and dark, the same as the web Studio. The diagram is [`sample.animark`](docs/screenshots/readme/sample.animark).* Full documentation: [animark.org/docs](https://www.animark.org/docs), and [this extension's page](https://www.animark.org/docs/integrations/vscode-extension).
 

@@ -35,9 +35,11 @@ jobs:
           path: animark-vscode-*.vsix
           if-no-files-found: error
 
+  # In the `release` environment too, so no GitHub Release exists before a human has approved.
   github-release:
     needs: package
     runs-on: ubuntu-latest
+    environment: release
     permissions:
       contents: write
     steps:

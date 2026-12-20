@@ -25,20 +25,26 @@ Nothing here stores a registry token in GitHub. Both stores use trusted publishi
    Because the job declares `environment: release`, GitHub's identity token names the environment in its subject (`repo:animark-org/vscode-animark:environment:release`), not the tag. If the policy matches on the subject, use that value.
 4. The workflow publishes with `vsce publish --oidc` and the audience `marketplace.visualstudio.com`. No `VSCE_PAT` secret is needed; delete it if one exists.
 
-If the very first `--oidc` publish is refused because the extension does not exist yet, upload `animark-vscode-0.3.0.vsix` once by hand (**New extension > Visual Studio Code** on the management page). Later versions then go through the workflow. (I could not confirm which of the two the Marketplace needs.)
+**If the first `--oidc` publish fails** (for example because the extension does not exist yet, or the trust policy is refused), upload by hand instead; I could not confirm which case applies:
+
+1. Download `animark-vscode-0.3.0.vsix` from the failed run's `vsix` artifact (or from the GitHub release, or build it with `npx vsce package`).
+2. On <https://marketplace.visualstudio.com/manage/publishers/animark-org> choose **New extension > Visual Studio Code** and upload the file.
+3. Wait for verification to finish and check the listing (step 6).
+4. Re-run only what is still needed; do not re-run `publish-vscode` for 0.3.0, a version can be published once.
+5. Fix the trust policy before the next version so 0.3.1 goes through the workflow.
 
 ## 2. Open VSX: namespace and trusted publisher
 
 Open VSX supports trusted publishing too (`open-vsx.org/api/version` reports a `trustedPublishingAudience`, and `ovsx` 1.5 has `--trusted-publishing`), so `OVSX_PAT` is not used.
 
 1. Sign in at <https://open-vsx.org> with GitHub, link your Eclipse Foundation account and sign the **Publisher Agreement** (profile page).
-2. Create the namespace **`animark-org`**. This one step needs a personal access token: create one at <https://open-vsx.org/user-settings/tokens>, then run
+2. Create the namespace **`animark-org`**. This is the only step that needs your personal access token, and it is done by hand on your machine, once:
 
-   ```bash
-   npx ovsx create-namespace animark-org -p <token>
-   ```
+   - create the token at <https://open-vsx.org/user-settings/tokens>;
+   - run `npx ovsx create-namespace animark-org -p <token>` in a terminal (not in the repository: do not write the token into any file, and do not add it to GitHub secrets);
+   - delete the token on the same page afterwards.
 
-   Delete the token afterwards. Optionally claim the namespace (ownership verification) from the namespace page.
+   Optionally claim the namespace (ownership verification) from the namespace page.
 3. At <https://open-vsx.org/user-settings/trusted-publishers> register a trusted publisher:
 
    | Field | Value |
@@ -50,7 +56,14 @@ Open VSX supports trusted publishing too (`open-vsx.org/api/version` reports a `
    | Workflow file | `release.yml` |
    | Environment | `release` |
 
-   If Open VSX only accepts a trusted publisher for an extension that already exists, publish v0.3.0 once from your machine with the token (`npx ovsx publish animark-vscode-0.3.0.vsix -p <token>`), register the trusted publisher, and delete the token. Later versions use the workflow. (Unconfirmed; the CLI also mentions a registration code for private repositories, which does not apply to a public one.)
+   Only after that, the workflow publishes with trusted publishing; no token is stored anywhere.
+
+   **If the first trusted publish fails** (for example because a trusted publisher cannot be registered before the extension exists, or is refused), upload by hand instead; I could not confirm which case applies:
+
+   1. Download `animark-vscode-0.3.0.vsix` from the failed run's `vsix` artifact (or the GitHub release).
+   2. Create a short-lived token as in step 2, then run `npx ovsx publish animark-vscode-0.3.0.vsix -p <token>` on your machine, or upload the file on <https://open-vsx.org/user-settings/extensions>.
+   3. Delete the token, register the trusted publisher (table above) now that the extension exists, and check the listing (step 6).
+   4. Do not re-run `publish-ovsx` for 0.3.0. 0.3.1 and later go through the workflow.
 
 ## 3. GitHub: the `release` environment
 
@@ -62,7 +75,7 @@ In `animark-org/vscode-animark`: **Settings > Environments > New environment**, 
 
 Optional but worthwhile: a tag ruleset on `v*` (Settings > Rules) so only maintainers can create or move release tags.
 
-The `github-release` job is not in the environment, so the GitHub release (with the `.vsix` attached) is created as soon as packaging passes; the two store jobs then wait for your approval.
+All three jobs after packaging (`github-release`, `publish-vscode`, `publish-ovsx`) run in the environment, so nothing is created or uploaded until you approve; the GitHub release does not depend on either store succeeding.
 
 ## 4. Before tagging
 
@@ -89,7 +102,7 @@ git push origin v0.3.0
 Then, in the Actions tab, open the run:
 
 1. `package` runs the checks and builds `animark-vscode-0.3.0.vsix`.
-2. `publish-vscode` and `publish-ovsx` stop at *Waiting for review*. Approve them (together or one at a time).
+2. `github-release`, `publish-vscode` and `publish-ovsx` stop at *Waiting for review*. Approve them (together or one at a time).
 3. If one store fails, fix the cause and use **Re-run failed jobs**; the other is not affected. A version number can be published only once per store, so a failure after upload means the next fix is `0.3.1`.
 
 ## 6. Check after publishing
@@ -98,7 +111,7 @@ On both stores:
 
 - [ ] The page exists at `animark-org.animark-vscode` and shows version **0.3.0**.
 - [ ] Display name *AniMark*, the new icon, categories, and the publisher name `animark-org`.
-- [ ] README renders, both Paper screenshots load (they are served from the repository's `main`, so the repository must be public), and the *Simplified Chinese* anchor works.
+- [ ] README renders, both Paper screenshots load (they are loaded from `raw.githubusercontent.com` on `main`, so they appear once the 0.3.0 changes are pushed to `main`), and the *Simplified Chinese* anchor works.
 - [ ] CHANGELOG tab shows the 0.3.0 entry, including the *Security* section.
 - [ ] License (MIT), repository and issue links open.
 - [ ] Marketplace: install from the Extensions view in a clean profile, preview a diagram, run **Set API Key**.
