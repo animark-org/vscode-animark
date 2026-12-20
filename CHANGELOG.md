@@ -14,6 +14,7 @@
 
 ### Changed
 
+- The AI prompts of the semantic generators follow the web app's final rules (batch 13b): diamond only for decisions; a generator never writes `current` (and never more than one); `critical` is never combined with `status: error`; a diagram type that cannot show something says so instead of faking it; no `version` line; titles and labels follow the language of the code. The examples inside the prompt obey the same rules (no colours, no `current`, no `critical` over `error`). When the model declines (`animark-unchanged`), the generator reports "无法生成" with the reason and writes no file instead of a forced diagram.
 - `animark.outputDirectory` no longer defaults to `docs/diagrams`. The first time you generate a diagram you choose the folder (suggested `diagrams/`) and the choice is saved to the workspace; an explicitly configured value is used as before.
 - A missing output folder is created only after you confirm.
 - The preview's Theme button reads **Auto / Paper Light / Paper Dark** (Auto follows the IDE). The service renders both themes with the Paper style used by the web Studio.
