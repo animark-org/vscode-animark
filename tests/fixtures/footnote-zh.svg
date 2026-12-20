@@ -1,0 +1,221 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1012 698" width="1012" height="698"><rect width="100%" height="100%" fill="#FAF8F5"/><g id="p_order" class="eventstorming-node"><g><path d=" M 208 122 L 576 122 A 12 12 0 0 1 588 134 L 588 646 A 12 12 0 0 1 576 658 L 208 658 A 12 12 0 0 1 196 646 L 196 134 A 12 12 0 0 1 208 122 Z" fill="rgba(250, 249, 246, 0.55)" />
+<path d=" M 208 122 L 576 122 A 12 12 0 0 1 588 134 L 588 646 A 12 12 0 0 1 576 658 L 208 658 A 12 12 0 0 1 196 646 L 196 134 A 12 12 0 0 1 208 122 Z" fill="none" stroke="#D4D2C9" stroke-width="1" stroke-dasharray="6,4" stroke-dashoffset="0" />
+<text x="220" y="148" text-anchor="start" dominant-baseline="middle" font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, Roboto, &apos;Helvetica Neue&apos;, sans-serif" font-weight="700" font-size="16px" fill="#1C1917">① 下单</text></g></g>
+<g id="p_stock" class="eventstorming-node"><g><path d=" M 592 122 L 768 122 A 12 12 0 0 1 780 134 L 780 646 A 12 12 0 0 1 768 658 L 592 658 A 12 12 0 0 1 580 646 L 580 134 A 12 12 0 0 1 592 122 Z" fill="rgba(250, 249, 246, 0.55)" />
+<path d=" M 592 122 L 768 122 A 12 12 0 0 1 780 134 L 780 646 A 12 12 0 0 1 768 658 L 592 658 A 12 12 0 0 1 580 646 L 580 134 A 12 12 0 0 1 592 122 Z" fill="none" stroke="#D4D2C9" stroke-width="1" stroke-dasharray="6,4" stroke-dashoffset="0" />
+<text x="604" y="148" text-anchor="start" dominant-baseline="middle" font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, Roboto, &apos;Helvetica Neue&apos;, sans-serif" font-weight="700" font-size="16px" fill="#1C1917">② 锁库存</text></g></g>
+<g id="p_pay" class="eventstorming-node"><g><path d=" M 784 122 L 960 122 A 12 12 0 0 1 972 134 L 972 646 A 12 12 0 0 1 960 658 L 784 658 A 12 12 0 0 1 772 646 L 772 134 A 12 12 0 0 1 784 122 Z" fill="rgba(250, 249, 246, 0.55)" />
+<path d=" M 784 122 L 960 122 A 12 12 0 0 1 972 134 L 972 646 A 12 12 0 0 1 960 658 L 784 658 A 12 12 0 0 1 772 646 L 772 134 A 12 12 0 0 1 784 122 Z" fill="none" stroke="#D4D2C9" stroke-width="1" stroke-dasharray="6,4" stroke-dashoffset="0" />
+<text x="796" y="148" text-anchor="start" dominant-baseline="middle" font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, Roboto, &apos;Helvetica Neue&apos;, sans-serif" font-weight="700" font-size="16px" fill="#1C1917">③ 支付</text></g></g>
+<g id="es_row_label_0" class="eventstorming-row-label"><g><text x="40" y="242" text-anchor="start" dominant-baseline="middle" font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, Roboto, &apos;Helvetica Neue&apos;, sans-serif" font-weight="600" font-size="12px" fill="#78716C">Command</text>
+<text x="40" y="258" text-anchor="start" dominant-baseline="middle" font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, Roboto, &apos;Helvetica Neue&apos;, sans-serif" font-weight="600" font-size="12px" fill="#78716C">Actor</text></g></g>
+<g id="es_row_label_1" class="eventstorming-row-label"><g><text x="40" y="394" text-anchor="start" dominant-baseline="middle" font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, Roboto, &apos;Helvetica Neue&apos;, sans-serif" font-weight="600" font-size="12px" fill="#78716C">Event</text>
+<text x="40" y="410" text-anchor="start" dominant-baseline="middle" font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, Roboto, &apos;Helvetica Neue&apos;, sans-serif" font-weight="600" font-size="12px" fill="#78716C">Aggregate</text></g></g>
+<g id="es_row_label_3" class="eventstorming-row-label"><g><text x="40" y="546" text-anchor="start" dominant-baseline="middle" font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, Roboto, &apos;Helvetica Neue&apos;, sans-serif" font-weight="600" font-size="12px" fill="#78716C">Read Model</text>
+<text x="40" y="562" text-anchor="start" dominant-baseline="middle" font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, Roboto, &apos;Helvetica Neue&apos;, sans-serif" font-weight="600" font-size="12px" fill="#78716C">Hotspot</text></g></g>
+<g id="submit_order_0" class="eventstorming-edge" opacity="1"><g><path d=" M 296 298 L 296 348" fill="none" stroke="#A8A29E" stroke-width="2" />
+<path d=" M 296 354 L 292.96281382617707 347.69321792468304 L 299.03718617382293 347.69321792468304 Z" fill="#A8A29E" /></g></g>
+<g id="order_created_1" class="eventstorming-edge" opacity="1"><g><path d=" M 376 402 L 402 402" fill="none" stroke="#A8A29E" stroke-width="2" />
+<path d=" M 408 402 L 401.69321792468304 405.03718617382293 L 401.69321792468304 398.96281382617707 Z" fill="#A8A29E" />
+<path d=" M 389 402 L 389 354" fill="none" stroke="#A8A29E" stroke-width="1" />
+<path d=" M 377 336 L 401 336 A 4 4 0 0 1 405 340 L 405 350 A 4 4 0 0 1 401 354 L 377 354 A 4 4 0 0 1 373 350 L 373 340 A 4 4 0 0 1 377 336 Z" fill="#FFFFFF" />
+<path d=" M 377 336 L 401 336 A 4 4 0 0 1 405 340 L 405 350 A 4 4 0 0 1 401 354 L 377 354 A 4 4 0 0 1 373 350 L 373 340 A 4 4 0 0 1 377 336 Z" fill="none" stroke="#E4E0DA" stroke-width="1" />
+<text x="389" y="345" text-anchor="middle" dominant-baseline="middle" font-family="-apple-system, system-ui, &apos;Segoe UI&apos;, Roboto, sans-serif" font-weight="500" font-size="11px" fill="#78716C">发出</text></g></g>
+<g id="created_reserve_2" class="eventstorming-edge" opacity="1"><g><path d=" M 554 349 L 554 288 L 594 288" fill="none" stroke="#A8A29E" stroke-width="2" />
+<path d=" M 600 288 L 593.693217924683 291.03718617382293 L 593.693217924683 284.96281382617707 Z" fill="#A8A29E" />
+<path d=" M 542 309.5 L 566 309.5 A 4 4 0 0 1 570 313.5 L 570 323.5 A 4 4 0 0 1 566 327.5 L 542 327.5 A 4 4 0 0 1 538 323.5 L 538 313.5 A 4 4 0 0 1 542 309.5 Z" fill="#FFFFFF" />
+<path d=" M 542 309.5 L 566 309.5 A 4 4 0 0 1 570 313.5 L 570 323.5 A 4 4 0 0 1 566 327.5 L 542 327.5 A 4 4 0 0 1 538 323.5 L 538 313.5 A 4 4 0 0 1 542 309.5 Z" fill="none" stroke="#E4E0DA" stroke-width="1" />
+<text x="554" y="318.5" text-anchor="middle" dominant-baseline="middle" font-family="-apple-system, system-ui, &apos;Segoe UI&apos;, Roboto, sans-serif" font-weight="500" font-size="11px" fill="#78716C">触发</text></g></g>
+<g id="reserve_locked_3" class="eventstorming-edge" opacity="1"><g><path d=" M 644 298 L 644 326 L 680 326 L 680 348" fill="none" stroke="#A8A29E" stroke-width="2" />
+<path d=" M 680 354 L 676.9628138261771 347.69321792468304 L 683.0371861738229 347.69321792468304 Z" fill="#A8A29E" />
+<path d=" M 650 304 L 674 304 A 4 4 0 0 1 678 308 L 678 318 A 4 4 0 0 1 674 322 L 650 322 A 4 4 0 0 1 646 318 L 646 308 A 4 4 0 0 1 650 304 Z" fill="#FFFFFF" />
+<path d=" M 650 304 L 674 304 A 4 4 0 0 1 678 308 L 678 318 A 4 4 0 0 1 674 322 L 650 322 A 4 4 0 0 1 646 318 L 646 308 A 4 4 0 0 1 650 304 Z" fill="none" stroke="#E4E0DA" stroke-width="1" />
+<text x="662" y="313" text-anchor="middle" dominant-baseline="middle" font-family="-apple-system, system-ui, &apos;Segoe UI&apos;, Roboto, sans-serif" font-weight="500" font-size="11px" fill="#78716C">发出</text></g></g>
+<g id="reserve_oversell_4" class="eventstorming-edge" opacity="1"><g><path d=" M 716 298 L 716 402 L 680 402 L 680 500" fill="none" stroke="#A8A29E" stroke-width="2" stroke-dasharray="6,4" stroke-dashoffset="-200" />
+<path d=" M 680 506 L 676.9628138261771 499.69321792468304 L 683.0371861738229 499.69321792468304 Z" fill="#A8A29E" />
+<path d=" M 704 325 L 728 325 A 4 4 0 0 1 732 329 L 732 339 A 4 4 0 0 1 728 343 L 704 343 A 4 4 0 0 1 700 339 L 700 329 A 4 4 0 0 1 704 325 Z" fill="#FFFFFF" />
+<path d=" M 704 325 L 728 325 A 4 4 0 0 1 732 329 L 732 339 A 4 4 0 0 1 728 343 L 704 343 A 4 4 0 0 1 700 339 L 700 329 A 4 4 0 0 1 704 325 Z" fill="none" stroke="#E4E0DA" stroke-width="1" />
+<text x="716" y="334" text-anchor="middle" dominant-baseline="middle" font-family="-apple-system, system-ui, &apos;Segoe UI&apos;, Roboto, sans-serif" font-weight="500" font-size="11px" fill="#78716C">风险</text></g></g>
+<g id="locked_paid_5" class="eventstorming-edge am-chip-collapsed" opacity="1" role="img" tabindex="0" aria-label="支付结果确认，通知订单聚合并更新读模型"><title>支付结果确认，通知订单聚合并更新读模型</title><g><path d=" M 760 402 L 786 402" fill="none" stroke="#A8A29E" stroke-width="2" />
+<path d=" M 792 402 L 785.693217924683 405.03718617382293 L 785.693217924683 398.96281382617707 Z" fill="#A8A29E" />
+<path d=" M 781 402 A 8 8 0 1 1 765 402 A 8 8 0 1 1 781 402" fill="#1C1917" />
+<text x="773" y="402.5" text-anchor="middle" dominant-baseline="middle" font-family="sans-serif" font-weight="700" font-size="12px" fill="#FFFFFF">1</text></g><g class="am-chip-full"><g><path d=" M 720.5 386 L 825.5 386 A 4 4 0 0 1 829.5 390 L 829.5 414 A 4 4 0 0 1 825.5 418 L 720.5 418 A 4 4 0 0 1 716.5 414 L 716.5 390 A 4 4 0 0 1 720.5 386 Z" fill="#FFFFFF" />
+<path d=" M 720.5 386 L 825.5 386 A 4 4 0 0 1 829.5 390 L 829.5 414 A 4 4 0 0 1 825.5 418 L 720.5 418 A 4 4 0 0 1 716.5 414 L 716.5 390 A 4 4 0 0 1 720.5 386 Z" fill="none" stroke="#E4E0DA" stroke-width="1" />
+<text x="773" y="395" text-anchor="middle" dominant-baseline="middle" font-family="-apple-system, system-ui, &apos;Segoe UI&apos;, Roboto, sans-serif" font-weight="500" font-size="11px" fill="#1C1917">支付结果确认，通知</text>
+<text x="773" y="409" text-anchor="middle" dominant-baseline="middle" font-family="-apple-system, system-ui, &apos;Segoe UI&apos;, Roboto, sans-serif" font-weight="500" font-size="11px" fill="#1C1917">订单聚合并更新读模型</text></g></g><style>.am-chip-collapsed .am-chip-full{display:none}.am-chip-collapsed:hover .am-chip-full,.am-chip-collapsed:focus .am-chip-full,.am-chip-collapsed:focus-visible .am-chip-full{display:inline}</style></g>
+<g id="paid_order_view_6" class="eventstorming-edge" opacity="1"><g><path d=" M 872 455 L 872 500" fill="none" stroke="#A8A29E" stroke-width="2" stroke-dasharray="6,4" stroke-dashoffset="-200" />
+<path d=" M 872 506 L 868.9628138261771 499.69321792468304 L 875.0371861738229 499.69321792468304 Z" fill="#A8A29E" />
+<path d=" M 860 468.5 L 884 468.5 A 4 4 0 0 1 888 472.5 L 888 482.5 A 4 4 0 0 1 884 486.5 L 860 486.5 A 4 4 0 0 1 856 482.5 L 856 472.5 A 4 4 0 0 1 860 468.5 Z" fill="#FFFFFF" />
+<path d=" M 860 468.5 L 884 468.5 A 4 4 0 0 1 888 472.5 L 888 482.5 A 4 4 0 0 1 884 486.5 L 860 486.5 A 4 4 0 0 1 856 482.5 L 856 472.5 A 4 4 0 0 1 860 468.5 Z" fill="none" stroke="#E4E0DA" stroke-width="1" />
+<text x="872" y="477.5" text-anchor="middle" dominant-baseline="middle" font-family="-apple-system, system-ui, &apos;Segoe UI&apos;, Roboto, sans-serif" font-weight="500" font-size="11px" fill="#78716C">投影</text></g></g>
+<g id="submit" class="eventstorming-node"><g><defs>
+<filter id="submit_filter_0" filterUnits="userSpaceOnUse" x="189" y="175" width="214" height="150">
+  <feDropShadow dx="0" dy="3" stdDeviation="6" flood-color="rgba(15,23,42,0.06)" />
+</filter>
+<filter id="submit_filter_1" filterUnits="userSpaceOnUse" x="209.2" y="195.2" width="173.6" height="109.6">
+  <feDropShadow dx="0" dy="0" stdDeviation="0" flood-color="transparent" />
+</filter>
+<filter id="submit_filter_2" filterUnits="userSpaceOnUse" x="215.2" y="205.2" width="21.6" height="89.6">
+  <feDropShadow dx="0" dy="0" stdDeviation="0" flood-color="transparent" />
+</filter>
+</defs>
+<path d=" M 226 202 L 366 202 C 371.522847498 202 376 206.477152502 376 212 L 376 288 C 376 293.522847498 371.522847498 298 366 298 L 226 298 C 220.477152502 298 216 293.522847498 216 288 L 216 212 C 216 206.477152502 220.477152502 202 226 202 Z" fill="#E8EEF7" filter="url(#submit_filter_0)" />
+<path d=" M 226 202 L 366 202 C 371.522847498 202 376 206.477152502 376 212 L 376 288 C 376 293.522847498 371.522847498 298 366 298 L 226 298 C 220.477152502 298 216 293.522847498 216 288 L 216 212 C 216 206.477152502 220.477152502 202 226 202 Z" fill="none" stroke="#E4E0DA" stroke-width="1.4" filter="url(#submit_filter_1)" />
+<path d=" M 226 214 L 226 214 A 2 2 0 0 1 228 216 L 228 284 A 2 2 0 0 1 226 286 L 226 286 A 2 2 0 0 1 224 284 L 224 216 A 2 2 0 0 1 226 214 Z" fill="#4A6A94" filter="url(#submit_filter_2)" />
+<text x="240" y="233.5" text-anchor="start" dominant-baseline="middle" font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, Roboto, &apos;Helvetica Neue&apos;, sans-serif" font-weight="700" font-size="14px" fill="#1C1917">提交订单</text>
+<text x="240" y="253.5" text-anchor="start" dominant-baseline="middle" font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, Roboto, &apos;Helvetica Neue&apos;, sans-serif" font-weight="400" font-size="12px" fill="#86868B">选择商品并确认地址</text>
+<path d=" M 232 194 L 255 194 A 4 4 0 0 1 259 198 L 259 206 A 4 4 0 0 1 255 210 L 232 210 A 4 4 0 0 1 228 206 L 228 198 A 4 4 0 0 1 232 194 Z" fill="#4A6A94" />
+<text x="243.5" y="202" text-anchor="middle" dominant-baseline="middle" font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, Roboto, &apos;Helvetica Neue&apos;, sans-serif" font-weight="600" font-size="10px" fill="#FFFFFF">CMD</text></g></g>
+<g id="order" class="eventstorming-node"><g><defs>
+<filter id="order_filter_0" filterUnits="userSpaceOnUse" x="189" y="327" width="214" height="150">
+  <feDropShadow dx="0" dy="3" stdDeviation="6" flood-color="rgba(15,23,42,0.06)" />
+</filter>
+<filter id="order_filter_1" filterUnits="userSpaceOnUse" x="209.2" y="347.2" width="173.6" height="109.6">
+  <feDropShadow dx="0" dy="0" stdDeviation="0" flood-color="transparent" />
+</filter>
+<filter id="order_filter_2" filterUnits="userSpaceOnUse" x="215.2" y="357.2" width="21.6" height="89.6">
+  <feDropShadow dx="0" dy="0" stdDeviation="0" flood-color="transparent" />
+</filter>
+</defs>
+<path d=" M 226 354 L 366 354 C 371.522847498 354 376 358.477152502 376 364 L 376 440 C 376 445.522847498 371.522847498 450 366 450 L 226 450 C 220.477152502 450 216 445.522847498 216 440 L 216 364 C 216 358.477152502 220.477152502 354 226 354 Z" fill="#FFFFFF" filter="url(#order_filter_0)" />
+<path d=" M 226 354 L 366 354 C 371.522847498 354 376 358.477152502 376 364 L 376 440 C 376 445.522847498 371.522847498 450 366 450 L 226 450 C 220.477152502 450 216 445.522847498 216 440 L 216 364 C 216 358.477152502 220.477152502 354 226 354 Z" fill="none" stroke="#E4E0DA" stroke-width="1.4" filter="url(#order_filter_1)" />
+<path d=" M 226 366 L 226 366 A 2 2 0 0 1 228 368 L 228 436 A 2 2 0 0 1 226 438 L 226 438 A 2 2 0 0 1 224 436 L 224 368 A 2 2 0 0 1 226 366 Z" fill="#78716C" filter="url(#order_filter_2)" />
+<text x="240" y="385.5" text-anchor="start" dominant-baseline="middle" font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, Roboto, &apos;Helvetica Neue&apos;, sans-serif" font-weight="700" font-size="14px" fill="#1C1917">订单聚合</text>
+<text x="240" y="405.5" text-anchor="start" dominant-baseline="middle" font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, Roboto, &apos;Helvetica Neue&apos;, sans-serif" font-weight="400" font-size="12px" fill="#86868B">校验价格与库存快照</text>
+<path d=" M 232 346 L 255 346 A 4 4 0 0 1 259 350 L 259 358 A 4 4 0 0 1 255 362 L 232 362 A 4 4 0 0 1 228 358 L 228 350 A 4 4 0 0 1 232 346 Z" fill="#78716C" />
+<text x="243.5" y="354" text-anchor="middle" dominant-baseline="middle" font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, Roboto, &apos;Helvetica Neue&apos;, sans-serif" font-weight="600" font-size="10px" fill="#FFFFFF">AGG</text></g></g>
+<g id="created" class="eventstorming-node"><g><defs>
+<filter id="created_filter_0" filterUnits="userSpaceOnUse" x="381" y="322" width="214" height="160">
+  <feDropShadow dx="0" dy="3" stdDeviation="6" flood-color="rgba(15,23,42,0.06)" />
+</filter>
+<filter id="created_filter_1" filterUnits="userSpaceOnUse" x="401.2" y="342.2" width="173.6" height="119.6">
+  <feDropShadow dx="0" dy="0" stdDeviation="0" flood-color="transparent" />
+</filter>
+<filter id="created_filter_2" filterUnits="userSpaceOnUse" x="407.2" y="352.2" width="21.6" height="99.6">
+  <feDropShadow dx="0" dy="0" stdDeviation="0" flood-color="transparent" />
+</filter>
+</defs>
+<path d=" M 418 349 L 558 349 C 563.522847498 349 568 353.477152502 568 359 L 568 445 C 568 450.522847498 563.522847498 455 558 455 L 418 455 C 412.477152502 455 408 450.522847498 408 445 L 408 359 C 408 353.477152502 412.477152502 349 418 349 Z" fill="#FBEBDD" filter="url(#created_filter_0)" />
+<path d=" M 418 349 L 558 349 C 563.522847498 349 568 353.477152502 568 359 L 568 445 C 568 450.522847498 563.522847498 455 558 455 L 418 455 C 412.477152502 455 408 450.522847498 408 445 L 408 359 C 408 353.477152502 412.477152502 349 418 349 Z" fill="none" stroke="#E4E0DA" stroke-width="1.4" filter="url(#created_filter_1)" />
+<path d=" M 418 361 L 418 361 A 2 2 0 0 1 420 363 L 420 441 A 2 2 0 0 1 418 443 L 418 443 A 2 2 0 0 1 416 441 L 416 363 A 2 2 0 0 1 418 361 Z" fill="#B8642A" filter="url(#created_filter_2)" />
+<text x="432" y="380.5" text-anchor="start" dominant-baseline="middle" font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, Roboto, &apos;Helvetica Neue&apos;, sans-serif" font-weight="700" font-size="14px" fill="#1C1917">订单已创建</text>
+<path d=" M 441 398 L 490 398 A 9 9 0 0 1 499 407 L 499 407 A 9 9 0 0 1 490 416 L 441 416 A 9 9 0 0 1 432 407 L 432 407 A 9 9 0 0 1 441 398 Z" fill="rgba(255, 255, 255, 0.7)" />
+<path d=" M 441 398 L 490 398 A 9 9 0 0 1 499 407 L 499 407 A 9 9 0 0 1 490 416 L 441 416 A 9 9 0 0 1 432 407 L 432 407 A 9 9 0 0 1 441 398 Z" fill="none" stroke="rgba(184, 100, 42, 0.45)" stroke-width="1" />
+<text x="465.5" y="407" text-anchor="middle" dominant-baseline="middle" font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, Roboto, &apos;Helvetica Neue&apos;, sans-serif" font-weight="600" font-size="12px" fill="#515154">orderId</text>
+<path d=" M 441 421 L 490 421 A 9 9 0 0 1 499 430 L 499 430 A 9 9 0 0 1 490 439 L 441 439 A 9 9 0 0 1 432 430 L 432 430 A 9 9 0 0 1 441 421 Z" fill="rgba(255, 255, 255, 0.7)" />
+<path d=" M 441 421 L 490 421 A 9 9 0 0 1 499 430 L 499 430 A 9 9 0 0 1 490 439 L 441 439 A 9 9 0 0 1 432 430 L 432 430 A 9 9 0 0 1 441 421 Z" fill="none" stroke="rgba(184, 100, 42, 0.45)" stroke-width="1" />
+<text x="465.5" y="430" text-anchor="middle" dominant-baseline="middle" font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, Roboto, &apos;Helvetica Neue&apos;, sans-serif" font-weight="600" font-size="12px" fill="#515154">buyerId</text>
+<path d=" M 513 421 L 521 421 A 9 9 0 0 1 530 430 L 530 430 A 9 9 0 0 1 521 439 L 513 439 A 9 9 0 0 1 504 430 L 504 430 A 9 9 0 0 1 513 421 Z" fill="rgba(255, 255, 255, 0.7)" />
+<path d=" M 513 421 L 521 421 A 9 9 0 0 1 530 430 L 530 430 A 9 9 0 0 1 521 439 L 513 439 A 9 9 0 0 1 504 430 L 504 430 A 9 9 0 0 1 513 421 Z" fill="none" stroke="rgba(184, 100, 42, 0.45)" stroke-width="1" />
+<text x="517" y="430" text-anchor="middle" dominant-baseline="middle" font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, Roboto, &apos;Helvetica Neue&apos;, sans-serif" font-weight="600" font-size="12px" fill="#86868B">+1</text>
+<path d=" M 424 341 L 460 341 A 4 4 0 0 1 464 345 L 464 353 A 4 4 0 0 1 460 357 L 424 357 A 4 4 0 0 1 420 353 L 420 345 A 4 4 0 0 1 424 341 Z" fill="#B8642A" />
+<text x="442" y="349" text-anchor="middle" dominant-baseline="middle" font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, Roboto, &apos;Helvetica Neue&apos;, sans-serif" font-weight="600" font-size="10px" fill="#FFFFFF">EVENT</text></g></g>
+<g id="reserve" class="eventstorming-node"><g><defs>
+<filter id="reserve_filter_0" filterUnits="userSpaceOnUse" x="573" y="175" width="214" height="150">
+  <feDropShadow dx="0" dy="3" stdDeviation="6" flood-color="rgba(15,23,42,0.06)" />
+</filter>
+<filter id="reserve_filter_1" filterUnits="userSpaceOnUse" x="593.2" y="195.2" width="173.6" height="109.6">
+  <feDropShadow dx="0" dy="0" stdDeviation="0" flood-color="transparent" />
+</filter>
+<filter id="reserve_filter_2" filterUnits="userSpaceOnUse" x="599.2" y="205.2" width="21.6" height="89.6">
+  <feDropShadow dx="0" dy="0" stdDeviation="0" flood-color="transparent" />
+</filter>
+</defs>
+<path d=" M 610 202 L 750 202 C 755.522847498 202 760 206.477152502 760 212 L 760 288 C 760 293.522847498 755.522847498 298 750 298 L 610 298 C 604.477152502 298 600 293.522847498 600 288 L 600 212 C 600 206.477152502 604.477152502 202 610 202 Z" fill="#E8EEF7" filter="url(#reserve_filter_0)" />
+<path d=" M 610 202 L 750 202 C 755.522847498 202 760 206.477152502 760 212 L 760 288 C 760 293.522847498 755.522847498 298 750 298 L 610 298 C 604.477152502 298 600 293.522847498 600 288 L 600 212 C 600 206.477152502 604.477152502 202 610 202 Z" fill="none" stroke="#E4E0DA" stroke-width="1.4" filter="url(#reserve_filter_1)" />
+<path d=" M 610 214 L 610 214 A 2 2 0 0 1 612 216 L 612 284 A 2 2 0 0 1 610 286 L 610 286 A 2 2 0 0 1 608 284 L 608 216 A 2 2 0 0 1 610 214 Z" fill="#4A6A94" filter="url(#reserve_filter_2)" />
+<text x="624" y="233.5" text-anchor="start" dominant-baseline="middle" font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, Roboto, &apos;Helvetica Neue&apos;, sans-serif" font-weight="700" font-size="14px" fill="#1C1917">预占库存</text>
+<path d=" M 616 194 L 639 194 A 4 4 0 0 1 643 198 L 643 206 A 4 4 0 0 1 639 210 L 616 210 A 4 4 0 0 1 612 206 L 612 198 A 4 4 0 0 1 616 194 Z" fill="#4A6A94" />
+<text x="627.5" y="202" text-anchor="middle" dominant-baseline="middle" font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, Roboto, &apos;Helvetica Neue&apos;, sans-serif" font-weight="600" font-size="10px" fill="#FFFFFF">CMD</text></g></g>
+<g id="locked" class="eventstorming-node"><g><defs>
+<filter id="locked_filter_0" filterUnits="userSpaceOnUse" x="573" y="327" width="214" height="150">
+  <feDropShadow dx="0" dy="3" stdDeviation="6" flood-color="rgba(15,23,42,0.06)" />
+</filter>
+<filter id="locked_filter_1" filterUnits="userSpaceOnUse" x="593.2" y="347.2" width="173.6" height="109.6">
+  <feDropShadow dx="0" dy="0" stdDeviation="0" flood-color="transparent" />
+</filter>
+<filter id="locked_filter_2" filterUnits="userSpaceOnUse" x="599.2" y="357.2" width="21.6" height="89.6">
+  <feDropShadow dx="0" dy="0" stdDeviation="0" flood-color="transparent" />
+</filter>
+</defs>
+<path d=" M 610 354 L 750 354 C 755.522847498 354 760 358.477152502 760 364 L 760 440 C 760 445.522847498 755.522847498 450 750 450 L 610 450 C 604.477152502 450 600 445.522847498 600 440 L 600 364 C 600 358.477152502 604.477152502 354 610 354 Z" fill="#FBEBDD" filter="url(#locked_filter_0)" />
+<path d=" M 610 354 L 750 354 C 755.522847498 354 760 358.477152502 760 364 L 760 440 C 760 445.522847498 755.522847498 450 750 450 L 610 450 C 604.477152502 450 600 445.522847498 600 440 L 600 364 C 600 358.477152502 604.477152502 354 610 354 Z" fill="none" stroke="#E4E0DA" stroke-width="1.4" filter="url(#locked_filter_1)" />
+<path d=" M 610 366 L 610 366 A 2 2 0 0 1 612 368 L 612 436 A 2 2 0 0 1 610 438 L 610 438 A 2 2 0 0 1 608 436 L 608 368 A 2 2 0 0 1 610 366 Z" fill="#B8642A" filter="url(#locked_filter_2)" />
+<text x="624" y="385.5" text-anchor="start" dominant-baseline="middle" font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, Roboto, &apos;Helvetica Neue&apos;, sans-serif" font-weight="700" font-size="14px" fill="#1C1917">库存已锁定</text>
+<path d=" M 633 403 L 652 403 A 9 9 0 0 1 661 412 L 661 412 A 9 9 0 0 1 652 421 L 633 421 A 9 9 0 0 1 624 412 L 624 412 A 9 9 0 0 1 633 403 Z" fill="rgba(255, 255, 255, 0.7)" />
+<path d=" M 633 403 L 652 403 A 9 9 0 0 1 661 412 L 661 412 A 9 9 0 0 1 652 421 L 633 421 A 9 9 0 0 1 624 412 L 624 412 A 9 9 0 0 1 633 403 Z" fill="none" stroke="rgba(184, 100, 42, 0.45)" stroke-width="1" />
+<text x="642.5" y="412" text-anchor="middle" dominant-baseline="middle" font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, Roboto, &apos;Helvetica Neue&apos;, sans-serif" font-weight="600" font-size="12px" fill="#515154">sku</text>
+<path d=" M 675 403 L 694 403 A 9 9 0 0 1 703 412 L 703 412 A 9 9 0 0 1 694 421 L 675 421 A 9 9 0 0 1 666 412 L 666 412 A 9 9 0 0 1 675 403 Z" fill="rgba(255, 255, 255, 0.7)" />
+<path d=" M 675 403 L 694 403 A 9 9 0 0 1 703 412 L 703 412 A 9 9 0 0 1 694 421 L 675 421 A 9 9 0 0 1 666 412 L 666 412 A 9 9 0 0 1 675 403 Z" fill="none" stroke="rgba(184, 100, 42, 0.45)" stroke-width="1" />
+<text x="684.5" y="412" text-anchor="middle" dominant-baseline="middle" font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, Roboto, &apos;Helvetica Neue&apos;, sans-serif" font-weight="600" font-size="12px" fill="#515154">qty</text>
+<path d=" M 616 346 L 652 346 A 4 4 0 0 1 656 350 L 656 358 A 4 4 0 0 1 652 362 L 616 362 A 4 4 0 0 1 612 358 L 612 350 A 4 4 0 0 1 616 346 Z" fill="#B8642A" />
+<text x="634" y="354" text-anchor="middle" dominant-baseline="middle" font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, Roboto, &apos;Helvetica Neue&apos;, sans-serif" font-weight="600" font-size="10px" fill="#FFFFFF">EVENT</text></g></g>
+<g id="oversell" class="eventstorming-node"><g><defs>
+<filter id="oversell_filter_0" filterUnits="userSpaceOnUse" x="573" y="479" width="214" height="150">
+  <feDropShadow dx="0" dy="3" stdDeviation="6" flood-color="rgba(15,23,42,0.06)" />
+</filter>
+<filter id="oversell_filter_1" filterUnits="userSpaceOnUse" x="593.2" y="499.2" width="173.6" height="109.6">
+  <feDropShadow dx="0" dy="0" stdDeviation="0" flood-color="transparent" />
+</filter>
+<filter id="oversell_filter_2" filterUnits="userSpaceOnUse" x="599.2" y="509.2" width="21.6" height="89.6">
+  <feDropShadow dx="0" dy="0" stdDeviation="0" flood-color="transparent" />
+</filter>
+</defs>
+<path d=" M 610 506 L 750 506 C 755.522847498 506 760 510.477152502 760 516 L 760 592 C 760 597.522847498 755.522847498 602 750 602 L 610 602 C 604.477152502 602 600 597.522847498 600 592 L 600 516 C 600 510.477152502 604.477152502 506 610 506 Z" fill="#FEF2F2" filter="url(#oversell_filter_0)" />
+<path d=" M 610 506 L 750 506 C 755.522847498 506 760 510.477152502 760 516 L 760 592 C 760 597.522847498 755.522847498 602 750 602 L 610 602 C 604.477152502 602 600 597.522847498 600 592 L 600 516 C 600 510.477152502 604.477152502 506 610 506 Z" fill="none" stroke="#B91C1C" stroke-width="1.4" stroke-dasharray="6,4" stroke-dashoffset="0" filter="url(#oversell_filter_1)" />
+<path d=" M 610 518 L 610 518 A 2 2 0 0 1 612 520 L 612 588 A 2 2 0 0 1 610 590 L 610 590 A 2 2 0 0 1 608 588 L 608 520 A 2 2 0 0 1 610 518 Z" fill="#B91C1C" filter="url(#oversell_filter_2)" />
+<text x="624" y="537.5" text-anchor="start" dominant-baseline="middle" font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, Roboto, &apos;Helvetica Neue&apos;, sans-serif" font-weight="700" font-size="14px" fill="#1C1917">超卖风险？</text>
+<text x="624" y="557.5" text-anchor="start" dominant-baseline="middle" font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, Roboto, &apos;Helvetica Neue&apos;, sans-serif" font-weight="400" font-size="12px" fill="#86868B">热点商品需要 Redis</text>
+<text x="624" y="572.5" text-anchor="start" dominant-baseline="middle" font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, Roboto, &apos;Helvetica Neue&apos;, sans-serif" font-weight="400" font-size="12px" fill="#86868B">预扣</text>
+<path d=" M 616 498 L 664 498 A 4 4 0 0 1 668 502 L 668 510 A 4 4 0 0 1 664 514 L 616 514 A 4 4 0 0 1 612 510 L 612 502 A 4 4 0 0 1 616 498 Z" fill="#B91C1C" />
+<text x="640" y="506" text-anchor="middle" dominant-baseline="middle" font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, Roboto, &apos;Helvetica Neue&apos;, sans-serif" font-weight="600" font-size="10px" fill="#FFFFFF">HOTSPOT</text>
+<path d=" M 742 515 L 742 515 A 9 9 0 0 1 751 524 L 751 524 A 9 9 0 0 1 742 533 L 742 533 A 9 9 0 0 1 733 524 L 733 524 A 9 9 0 0 1 742 515 Z" fill="#B91C1C" />
+<text x="742" y="524" text-anchor="middle" dominant-baseline="middle" font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, Roboto, &apos;Helvetica Neue&apos;, sans-serif" font-weight="800" font-size="14px" fill="#FFFFFF">!</text></g></g>
+<g id="paid" class="eventstorming-node"><g><defs>
+<filter id="paid_filter_0" filterUnits="userSpaceOnUse" x="765" y="322" width="214" height="160">
+  <feDropShadow dx="0" dy="3" stdDeviation="6" flood-color="rgba(15,23,42,0.06)" />
+</filter>
+<filter id="paid_filter_1" filterUnits="userSpaceOnUse" x="785.2" y="342.2" width="173.6" height="119.6">
+  <feDropShadow dx="0" dy="0" stdDeviation="0" flood-color="transparent" />
+</filter>
+<filter id="paid_filter_2" filterUnits="userSpaceOnUse" x="791.2" y="352.2" width="21.6" height="99.6">
+  <feDropShadow dx="0" dy="0" stdDeviation="0" flood-color="transparent" />
+</filter>
+</defs>
+<path d=" M 802 349 L 942 349 C 947.522847498 349 952 353.477152502 952 359 L 952 445 C 952 450.522847498 947.522847498 455 942 455 L 802 455 C 796.477152502 455 792 450.522847498 792 445 L 792 359 C 792 353.477152502 796.477152502 349 802 349 Z" fill="#FBEBDD" filter="url(#paid_filter_0)" />
+<path d=" M 802 349 L 942 349 C 947.522847498 349 952 353.477152502 952 359 L 952 445 C 952 450.522847498 947.522847498 455 942 455 L 802 455 C 796.477152502 455 792 450.522847498 792 445 L 792 359 C 792 353.477152502 796.477152502 349 802 349 Z" fill="none" stroke="#E4E0DA" stroke-width="1.4" filter="url(#paid_filter_1)" />
+<path d=" M 802 361 L 802 361 A 2 2 0 0 1 804 363 L 804 441 A 2 2 0 0 1 802 443 L 802 443 A 2 2 0 0 1 800 441 L 800 363 A 2 2 0 0 1 802 361 Z" fill="#B8642A" filter="url(#paid_filter_2)" />
+<text x="816" y="380.5" text-anchor="start" dominant-baseline="middle" font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, Roboto, &apos;Helvetica Neue&apos;, sans-serif" font-weight="700" font-size="14px" fill="#1C1917">订单已支付</text>
+<path d=" M 825 398 L 874 398 A 9 9 0 0 1 883 407 L 883 407 A 9 9 0 0 1 874 416 L 825 416 A 9 9 0 0 1 816 407 L 816 407 A 9 9 0 0 1 825 398 Z" fill="rgba(255, 255, 255, 0.7)" />
+<path d=" M 825 398 L 874 398 A 9 9 0 0 1 883 407 L 883 407 A 9 9 0 0 1 874 416 L 825 416 A 9 9 0 0 1 816 407 L 816 407 A 9 9 0 0 1 825 398 Z" fill="none" stroke="rgba(184, 100, 42, 0.45)" stroke-width="1" />
+<text x="849.5" y="407" text-anchor="middle" dominant-baseline="middle" font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, Roboto, &apos;Helvetica Neue&apos;, sans-serif" font-weight="600" font-size="12px" fill="#515154">orderId</text>
+<path d=" M 825 421 L 859 421 A 9 9 0 0 1 868 430 L 868 430 A 9 9 0 0 1 859 439 L 825 439 A 9 9 0 0 1 816 430 L 816 430 A 9 9 0 0 1 825 421 Z" fill="rgba(255, 255, 255, 0.7)" />
+<path d=" M 825 421 L 859 421 A 9 9 0 0 1 868 430 L 868 430 A 9 9 0 0 1 859 439 L 825 439 A 9 9 0 0 1 816 430 L 816 430 A 9 9 0 0 1 825 421 Z" fill="none" stroke="rgba(184, 100, 42, 0.45)" stroke-width="1" />
+<text x="842" y="430" text-anchor="middle" dominant-baseline="middle" font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, Roboto, &apos;Helvetica Neue&apos;, sans-serif" font-weight="600" font-size="12px" fill="#515154">payNo</text>
+<path d=" M 808 341 L 844 341 A 4 4 0 0 1 848 345 L 848 353 A 4 4 0 0 1 844 357 L 808 357 A 4 4 0 0 1 804 353 L 804 345 A 4 4 0 0 1 808 341 Z" fill="#B8642A" />
+<text x="826" y="349" text-anchor="middle" dominant-baseline="middle" font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, Roboto, &apos;Helvetica Neue&apos;, sans-serif" font-weight="600" font-size="10px" fill="#FFFFFF">EVENT</text></g></g>
+<g id="order_view" class="eventstorming-node"><g><defs>
+<filter id="order_view_filter_0" filterUnits="userSpaceOnUse" x="765" y="479" width="214" height="150">
+  <feDropShadow dx="0" dy="3" stdDeviation="6" flood-color="rgba(15,23,42,0.06)" />
+</filter>
+<filter id="order_view_filter_1" filterUnits="userSpaceOnUse" x="785.2" y="499.2" width="173.6" height="109.6">
+  <feDropShadow dx="0" dy="0" stdDeviation="0" flood-color="transparent" />
+</filter>
+<filter id="order_view_filter_2" filterUnits="userSpaceOnUse" x="791.2" y="509.2" width="21.6" height="89.6">
+  <feDropShadow dx="0" dy="0" stdDeviation="0" flood-color="transparent" />
+</filter>
+</defs>
+<path d=" M 802 506 L 942 506 C 947.522847498 506 952 510.477152502 952 516 L 952 592 C 952 597.522847498 947.522847498 602 942 602 L 802 602 C 796.477152502 602 792 597.522847498 792 592 L 792 516 C 792 510.477152502 796.477152502 506 802 506 Z" fill="#F2F0EC" filter="url(#order_view_filter_0)" />
+<path d=" M 802 506 L 942 506 C 947.522847498 506 952 510.477152502 952 516 L 952 592 C 952 597.522847498 947.522847498 602 942 602 L 802 602 C 796.477152502 602 792 597.522847498 792 592 L 792 516 C 792 510.477152502 796.477152502 506 802 506 Z" fill="none" stroke="#E4E0DA" stroke-width="1.4" filter="url(#order_view_filter_1)" />
+<path d=" M 802 518 L 802 518 A 2 2 0 0 1 804 520 L 804 588 A 2 2 0 0 1 802 590 L 802 590 A 2 2 0 0 1 800 588 L 800 520 A 2 2 0 0 1 802 518 Z" fill="#6B665F" filter="url(#order_view_filter_2)" />
+<text x="816" y="537.5" text-anchor="start" dominant-baseline="middle" font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, Roboto, &apos;Helvetica Neue&apos;, sans-serif" font-weight="700" font-size="14px" fill="#1C1917">订单状态视图</text>
+<text x="816" y="557.5" text-anchor="start" dominant-baseline="middle" font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, Roboto, &apos;Helvetica Neue&apos;, sans-serif" font-weight="400" font-size="12px" fill="#86868B">买家订单详情页</text>
+<path d=" M 808 498 L 837 498 A 4 4 0 0 1 841 502 L 841 510 A 4 4 0 0 1 837 514 L 808 514 A 4 4 0 0 1 804 510 L 804 502 A 4 4 0 0 1 808 498 Z" fill="#6B665F" />
+<text x="822.5" y="506" text-anchor="middle" dominant-baseline="middle" font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, Roboto, &apos;Helvetica Neue&apos;, sans-serif" font-weight="600" font-size="10px" fill="#FFFFFF">VIEW</text></g></g>
+<g id="main_title_0" class="diagram-title"><g><text x="506" y="40" text-anchor="middle" dominant-baseline="hanging" font-family="Arial, -apple-system, system-ui, sans-serif" font-weight="600" font-size="20px" letter-spacing="-0.4" fill="#1C1917">秒杀下单与订单履约事件风暴</text>
+<text x="506" y="70" text-anchor="middle" dominant-baseline="hanging" font-family="Arial, -apple-system, system-ui, sans-serif" font-weight="400" font-size="13px" fill="#475569">从左到右的因果时间线：命令 → 聚合 → 事件 → 热点 → 读模型</text></g></g>
+<g id="label-footnotes" class="am-label-footnotes" opacity="1"><g><path d=" M 18 658 L 287.4 658 A 6 6 0 0 1 293.4 664 L 293.4 680 A 6 6 0 0 1 287.4 686 L 18 686 A 6 6 0 0 1 12 680 L 12 664 A 6 6 0 0 1 18 658 Z" fill="#FFFFFF" />
+<path d=" M 18 658 L 287.4 658 A 6 6 0 0 1 293.4 664 L 293.4 680 A 6 6 0 0 1 287.4 686 L 18 686 A 6 6 0 0 1 12 680 L 12 664 A 6 6 0 0 1 18 658 Z" fill="none" stroke="#A8A29E" stroke-width="1" />
+<path d=" M 34 672 A 8 8 0 1 1 18 672 A 8 8 0 1 1 34 672" fill="#1C1917" />
+<text x="26" y="672.5" text-anchor="middle" dominant-baseline="middle" font-family="sans-serif" font-weight="700" font-size="12px" fill="#FFFFFF">1</text>
+<text x="42" y="672" text-anchor="start" dominant-baseline="middle" font-family="sans-serif" font-weight="400" font-size="12px" fill="#1C1917">支付结果确认，通知订单聚合并更新读模型</text></g></g></svg>

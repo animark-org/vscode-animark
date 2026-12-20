@@ -114,6 +114,21 @@
         "command": "animark.generateFromSelection",
         "title": "Generate Diagram from Selection...",
         "category": "Animark"
+      },
+      {
+        "command": "animark.setApiKey",
+        "title": "Set API Key",
+        "category": "Animark"
+      },
+      {
+        "command": "animark.setAiApiKey",
+        "title": "Set AI API Key",
+        "category": "Animark"
+      },
+      {
+        "command": "animark.clearApiKeys",
+        "title": "Clear API Keys",
+        "category": "Animark"
       }
     ],
     "keybindings": [
@@ -172,7 +187,9 @@
           "type": "string",
           "default": "",
           "scope": "machine",
-          "markdownDescription": "Optional API token sent to `#animark.apiUrl#` as `Authorization: Bearer <token>`."
+          "markdownDescription": "**Deprecated** — use the command **Animark: Set API Key**, which stores the token in VS Code's secret storage. A value left here is moved there on startup and still works until you remove it.",
+          "markdownDeprecationMessage": "Deprecated: run **Animark: Set API Key**. The token is kept in secret storage instead of settings.json.",
+          "deprecationMessage": "Deprecated: run “Animark: Set API Key”. The token is kept in secret storage instead of settings.json."
         },
         "animark.studioUrl": {
           "type": "string",
@@ -189,8 +206,10 @@
         "animark.ai.apiKey": {
           "type": "string",
           "default": "",
-          "description": "API key sent to animark.ai.endpoint (leave empty for local models).",
-          "scope": "machine"
+          "scope": "machine",
+          "markdownDescription": "**Deprecated** — use the command **Animark: Set AI API Key**, which stores the key in VS Code's secret storage. A value left here is moved there on startup and still works until you remove it.",
+          "markdownDeprecationMessage": "Deprecated: run **Animark: Set AI API Key**. The key is kept in secret storage instead of settings.json.",
+          "deprecationMessage": "Deprecated: run “Animark: Set AI API Key”. The key is kept in secret storage instead of settings.json."
         },
         "animark.ai.model": {
           "type": "string",
@@ -199,8 +218,8 @@
         },
         "animark.outputDirectory": {
           "type": "string",
-          "default": "docs/diagrams",
-          "markdownDescription": "Where generated `<name>.<type>.animark` files are written (relative to the workspace folder, or absolute)."
+          "default": "",
+          "markdownDescription": "Where generated `<name>.<type>.animark` files are written (relative to the workspace folder, or absolute). Leave empty to be asked the first time you generate (suggested: `diagrams/`); the answer is saved here for the workspace. A folder that does not exist is only created after you confirm."
         },
         "animark.diagnostics.enabled": {
           "type": "boolean",

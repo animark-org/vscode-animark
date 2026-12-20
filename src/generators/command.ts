@@ -9,6 +9,8 @@ import { rankGenerators } from "./recommend";
 import { runGenerator, targetNameOf, uniqueDiagramPath } from "./run";
 import { GeneratorError, type GeneratorId } from "./types";
 import { NoModelAvailableError, type Complete } from "./tier2/llm-adapter";
+import { resolveOutputDir, toSettingValue, type OutputDirDeps } from "./output-dir";
+import type { KeyStore } from "../secrets";
 
 const exists = async (p: string): Promise<boolean> => fsp.stat(p).then(() => true, () => false);
 
@@ -35,14 +37,47 @@ function resolveSelection(uri?: vscode.Uri, uris?: vscode.Uri[]): string[] {
   return vscode.workspace.workspaceFolders?.map((w) => w.uri.fsPath).slice(0, 1) ?? [];
 }
 
-function outputDir(firstPath: string): string {
-  const configured = vscode.workspace.getConfiguration("animark").get<string>("outputDirectory", "docs/diagrams").trim() || "docs/diagrams";
-  if (path.isAbsolute(configured)) return configured;
-  const ws = vscode.workspace.getWorkspaceFolder(vscode.Uri.file(firstPath))?.uri.fsPath;
-  return path.join(ws ?? (path.extname(firstPath) ? path.dirname(firstPath) : firstPath), configured);
+/** 为这次生成确定输出目录: 显式配置 → 照旧; 否则首次询问并记住; 不存在则先确认再创建 */
+async function chooseOutputDir(firstPath: string): Promise<string | undefined> {
+  const uri = vscode.Uri.file(firstPath);
+  const folder = vscode.workspace.getWorkspaceFolder(uri);
+  const cfg = vscode.workspace.getConfiguration("animark", folder?.uri);
+  const info = cfg.inspect<string>("outputDirectory");
+  const explicit = [info?.workspaceFolderValue, info?.workspaceValue, info?.globalValue].find((v) => typeof v === "string" && v.trim());
+  const root = folder?.uri.fsPath;
+  const base = root ?? (path.extname(firstPath) ? path.dirname(firstPath) : firstPath);
+  const multiRoot = (vscode.workspace.workspaceFolders?.length ?? 0) > 1;
+  const deps: OutputDirDeps = {
+    explicit,
+    base,
+    canRemember: !!root,
+    exists,
+    mkdir: async (dir) => void (await fsp.mkdir(dir, { recursive: true })),
+    remember: (dir) => Promise.resolve(cfg.update("outputDirectory", toSettingValue(path.resolve(base, dir), root), multiRoot ? vscode.ConfigurationTarget.WorkspaceFolder : vscode.ConfigurationTarget.Workspace)),
+    ui: {
+      confirmCreate: async (dir) => {
+        const create = "Create Folder";
+        return (await vscode.window.showWarningMessage(`AniMark: the folder ${dir} does not exist.`, { modal: true, detail: "Create it and write the generated diagram there?" }, create)) === create;
+      },
+      pick: async ({ suggested, existing }) => {
+        const other = "Choose another folder…";
+        const items: vscode.QuickPickItem[] = [
+          { label: `${suggested}/`, description: "suggested" },
+          ...existing.map((e) => ({ label: `${e}/`, description: "already in this project" })),
+          { label: other },
+        ];
+        const pick = await vscode.window.showQuickPick(items, { title: "AniMark: where should generated diagrams go?", placeHolder: root ? "Your choice is saved in this workspace's settings (animark.outputDirectory)." : "Open a folder to have this remembered.", ignoreFocusOut: true });
+        if (!pick) return undefined;
+        if (pick.label !== other) return pick.label.replace(/\/$/, "");
+        const chosen = await vscode.window.showOpenDialog({ canSelectFolders: true, canSelectFiles: false, canSelectMany: false, defaultUri: vscode.Uri.file(base), openLabel: "Use This Folder" });
+        return chosen?.[0]?.fsPath;
+      },
+    },
+  };
+  return resolveOutputDir(deps);
 }
 
-export async function generateFromSelection(client: AnimarkClient, uri?: vscode.Uri, uris?: vscode.Uri[]): Promise<void> {
+export async function generateFromSelection(client: AnimarkClient, keys: KeyStore, uri?: vscode.Uri, uris?: vscode.Uri[]): Promise<void> {
   const selected = resolveSelection(uri, uris);
   if (selected.length === 0) {
     void vscode.window.showInformationMessage("AniMark: select a file or folder in the Explorer first.");
@@ -63,6 +98,9 @@ export async function generateFromSelection(client: AnimarkClient, uri?: vscode.
   const pick = await vscode.window.showQuickPick(items, { placeHolder: `Generate a diagram from ${scan.files.length} file(s)…`, matchOnDescription: true });
   if (!pick?.gid) return;
 
+  // 先定目录再生成: 取消就不浪费一次模型调用
+  const dir = await chooseOutputDir(selected[0]);
+  if (!dir) return;
   const targetName = targetNameOf(selected);
   const cfg = vscode.workspace.getConfiguration("animark");
   const input = { scan, targetName };
@@ -74,11 +112,9 @@ export async function generateFromSelection(client: AnimarkClient, uri?: vscode.
           return { errors: v.errors, warnings: v.warnings ?? [] };
         },
         skeleton: async (id) => (await client.listTypes()).find((t) => t.id.toLowerCase() === id)?.skeleton ?? "",
-        llm: { hostComplete, config: { endpoint: cfg.get<string>("ai.endpoint"), apiKey: cfg.get<string>("ai.apiKey"), model: cfg.get<string>("ai.model") } },
+        llm: { hostComplete, config: { endpoint: cfg.get<string>("ai.endpoint"), apiKey: keys.get("ai"), model: cfg.get<string>("ai.model") } },
       }),
     );
-    const dir = outputDir(selected[0]);
-    await fsp.mkdir(dir, { recursive: true });
     const file = await uniqueDiagramPath(dir, targetName, pick.gid, exists);
     await fsp.writeFile(file, out.text, { encoding: "utf8", flag: "wx" }); // wx: 绝不覆盖
     const doc = await vscode.workspace.openTextDocument(vscode.Uri.file(file));
@@ -89,7 +125,7 @@ export async function generateFromSelection(client: AnimarkClient, uri?: vscode.
     if (e instanceof NoModelAvailableError) {
       const spec = "Copy Structured Prompt & Context to Clipboard";
       const choice = await vscode.window.showWarningMessage(
-        "AniMark: no language model is available. Configure animark.ai.* or paste a ready-made prompt into your AI chat.",
+        "AniMark: no language model is available. Configure animark.ai.endpoint (and “Animark: Set AI API Key”) or paste a ready-made prompt into your AI chat.",
         spec,
       );
       if (choice === spec) {

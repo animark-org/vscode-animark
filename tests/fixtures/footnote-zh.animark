@@ -1,0 +1,28 @@
+eventstorming
+title 秒杀下单与订单履约事件风暴
+description 从左到右的因果时间线：命令 → 聚合 → 事件 → 热点 → 读模型
+
+phase p_order "① 下单" {
+  command submit : 提交订单 { layer: 0, subtitle: 选择商品并确认地址 }
+  aggregate order : 订单聚合 { layer: 0, subtitle: 校验价格与库存快照 }
+  event created : 订单已创建 { layer: 1, fields: [orderId, buyerId, amount] }
+}
+
+phase p_stock "② 锁库存" {
+  command reserve : 预占库存 { layer: 2 }
+  event locked : 库存已锁定 { layer: 2, fields: [sku, qty] }
+  hotspot oversell : 超卖风险？ { layer: 2, subtitle: 热点商品需要 Redis 预扣 }
+}
+
+phase p_pay "③ 支付" {
+  event paid : 订单已支付 { layer: 3, fields: [orderId, payNo] }
+  readmodel order_view : 订单状态视图 { layer: 3, subtitle: 买家订单详情页 }
+}
+
+submit -> order
+order -> created : 发出 { particles: true }
+created -> reserve : 触发
+reserve -> locked : 发出 { particles: true }
+reserve --> oversell : 风险
+locked -> paid : 支付结果确认，通知订单聚合并更新读模型 { particles: true }
+paid --> order_view : 投影

@@ -20,6 +20,6 @@ export function resolveServiceConfig(raw: { apiUrl?: string; apiKey?: string }):
   if (url.protocol !== "https:") throw bad("animark.apiUrl must use https.");
   if (url.username || url.password || url.search || url.hash) throw bad("animark.apiUrl must not contain credentials, a query string or a fragment.");
   const apiKey = raw.apiKey?.trim();
-  if (apiKey && !/^[\x21-\x7e]+$/.test(apiKey)) throw bad("animark.apiKey contains spaces or non-ASCII characters.");
+  if (apiKey && !/^[\x21-\x7e]+$/.test(apiKey)) throw bad("The API key contains spaces or non-ASCII characters. Run “Animark: Set API Key” to replace it.");
   return { apiUrl: url.toString().replace(/\/+$/, ""), ...(apiKey ? { apiKey } : {}) };
 }

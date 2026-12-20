@@ -3,6 +3,7 @@ import * as vscode from "vscode";
 import type { AnimarkClient, RenderResult } from "./api/client";
 import { RemoteError } from "./api/errors";
 import { buildCsp } from "./csp";
+import { withCjkFonts } from "./export";
 import { decideRender, type LastGoodState } from "./last-good";
 import { decodePngDataUrl, parseWebviewMessage, type ExportFormat, type HostToWebview, type PreviewTheme, type ThemePref, type WebviewToHost } from "./protocol";
 import { affectsService } from "./service";
@@ -37,7 +38,8 @@ export class PreviewManager implements vscode.Disposable {
   private renderSeq = 0;
   private readonly subs: vscode.Disposable[] = [];
 
-  constructor(private readonly ctx: vscode.ExtensionContext, private readonly client: AnimarkClient) {
+  constructor(private readonly ctx: vscode.ExtensionContext, private readonly client: AnimarkClient, onKeysChanged?: (fn: () => void) => { dispose(): void }) {
+    if (onKeysChanged) this.subs.push(onKeysChanged(() => this.scheduleRender(0)));
     this.subs.push(
       vscode.workspace.onDidChangeTextDocument((e) => {
         if (this.target && e.document.uri.toString() === this.target.uri.toString()) this.scheduleRender();
@@ -137,7 +139,7 @@ export class PreviewManager implements vscode.Disposable {
     try {
       const r = await this.client.render(src.dsl, this.theme);
       if (!r.svg) throw new Error(r.errors[0]?.message ?? "the diagram has errors.");
-      await this.save(target, "svg", new TextEncoder().encode(r.svg));
+      await this.save(target, "svg", new TextEncoder().encode(withCjkFonts(r.svg)));
     } catch (e) {
       void vscode.window.showErrorMessage(`AniMark: export failed — ${e instanceof Error ? e.message : String(e)}`);
     }
@@ -227,9 +229,11 @@ export class PreviewManager implements vscode.Disposable {
     const decision = decideRender(this.good, key, src.dsl, { errors: result?.errors ?? [] });
     this.good = decision.next;
     if (decision.action === "render" && result?.svg) {
-      this.frame = { key, svg: result.svg };
+      // 预览与导出用同一份 SVG (含服务端写入的 8c.3 脚注 + CJK 字体回退), 所见即所得
+      const svg = withCjkFonts(result.svg);
+      this.frame = { key, svg };
       this.post({ type: "clearDiagnostic" });
-      this.post({ type: "render", svg: result.svg, theme: result.theme ?? this.theme, key });
+      this.post({ type: "render", svg, theme: result.theme ?? this.theme, key });
       return;
     }
     if (decision.action === "render") return;

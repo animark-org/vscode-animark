@@ -9,6 +9,12 @@ const DEFAULT_RETRY_AFTER_MS = 30_000;
 const SSO_REQUIRED_MESSAGE = "Organization enforces SSO. Please sign in via your organization's SAML SSO and generate a new API token.";
 
 export type Theme = "light" | "dark";
+export type RenderLocale = "zh-CN" | "en";
+
+/** IDE 界面语言 → 画布内置文字语言: zh 开头 (zh-cn / zh-tw / zh-hk …) 一律 zh-CN, 其余 en */
+export function renderLocaleOf(language: string | undefined): RenderLocale {
+  return /^zh(\b|[-_])/i.test((language ?? "").trim()) ? "zh-CN" : "en";
+}
 
 export interface DslIssue {
   line?: number;
@@ -92,15 +98,39 @@ export class AnimarkClient {
   private nextId = 1;
   private readonly cache = new Map<string, Promise<Record<string, unknown>>>();
   private readonly cooldown = new Map<string, number>();
+  /** 不认识 locale 参数的端点 (旧版 runner): 之后不再带 locale */
+  private readonly noLocale = new Set<string>();
 
   constructor(
     private readonly settings: () => { apiUrl?: string; apiKey?: string },
     private readonly fetchImpl: typeof fetch = (...a) => fetch(...a),
     private readonly now: () => number = Date.now,
+    /** 返回要请求的画布语言; 缺省则不发 locale */
+    private readonly locale: () => RenderLocale | undefined = () => undefined,
   ) {}
 
+  /** 该端点是否已知不支持 locale */
+  localeUnsupported(): boolean {
+    return this.noLocale.has(resolveServiceConfig(this.settings()).apiUrl);
+  }
+
+  private renderArgs(dsl: string, theme: Theme, withLocale: boolean): Record<string, unknown> {
+    const locale = withLocale ? this.locale() : undefined;
+    return locale ? { dsl, theme, locale } : { dsl, theme };
+  }
+
   async render(dsl: string, theme: Theme): Promise<RenderResult> {
-    const d = await this.call("render_diagram", { dsl, theme });
+    const url = resolveServiceConfig(this.settings()).apiUrl;
+    const withLocale = !this.noLocale.has(url);
+    let d: Record<string, unknown>;
+    try {
+      d = await this.call("render_diagram", this.renderArgs(dsl, theme, withLocale));
+    } catch (e) {
+      // 旧版 runner 的参数校验拒绝了 locale: 去掉后重试一次, 并记住这个端点不支持
+      if (!(withLocale && this.locale() && e instanceof RemoteError && e.invalidParams)) throw e;
+      this.noLocale.add(url);
+      d = await this.call("render_diagram", this.renderArgs(dsl, theme, false));
+    }
     const valid = d.valid === true;
     if (valid && !(typeof d.svg === "string" && d.svg.startsWith("<svg"))) throw new RemoteError("bad-response", "The service returned no SVG.");
     return {
@@ -113,8 +143,10 @@ export class AnimarkClient {
   async validate(dsl: string): Promise<ValidationResult> {
     const config = resolveServiceConfig(this.settings());
     for (const theme of ["light", "dark"] as const) {
-      const hit = this.cache.get(this.key(config, "render_diagram", { dsl, theme }));
-      if (hit) return this.validationOf(await hit);
+      for (const withLocale of [true, false]) {
+        const hit = this.cache.get(this.key(config, "render_diagram", this.renderArgs(dsl, theme, withLocale)));
+        if (hit) return this.validationOf(await hit);
+      }
     }
     return this.validationOf(await this.call("validate_dsl", { dsl }));
   }
@@ -185,12 +217,12 @@ export class AnimarkClient {
     }
     // the code may arrive as a JSON field, inside a JSON-RPC error or as plain text from a gateway
     if (res.status === 403 && text.includes("SSO_REQUIRED")) throw new RemoteError("auth", SSO_REQUIRED_MESSAGE);
-    if (res.status === 401 || res.status === 403) throw new RemoteError("auth", `The service rejected the request (HTTP ${res.status}). Check animark.apiKey.`);
+    if (res.status === 401 || res.status === 403) throw new RemoteError("auth", `The service rejected the request (HTTP ${res.status}). Run “Animark: Set API Key” to update it.`);
     if (!res.ok) throw new RemoteError("server", `The AniMark service returned HTTP ${res.status}.`);
     const rpc = rpcMessage(text, res.headers.get("content-type") ?? "", id) as
-      | { result?: { structuredContent?: Record<string, unknown>; isError?: boolean }; error?: { message?: string } }
+      | { result?: { structuredContent?: Record<string, unknown>; isError?: boolean }; error?: { code?: number; message?: string } }
       | null;
-    if (rpc?.error) throw new RemoteError("server", `The AniMark service reported: ${rpc.error.message ?? "unknown error"}`);
+    if (rpc?.error) throw new RemoteError("server", `The AniMark service reported: ${rpc.error.message ?? "unknown error"}`, undefined, rpc.error.code === -32602);
     const data = rpc?.result?.structuredContent;
     if (!data) throw new RemoteError("bad-response", "The endpoint did not return an MCP tool result.");
     if (rpc?.result?.isError) throw new RemoteError("server", "The AniMark service could not process the diagram.");
