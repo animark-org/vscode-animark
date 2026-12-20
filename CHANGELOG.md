@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.0
 
 ### Added
 
@@ -12,27 +12,37 @@
 - `src/capabilities.ts`: the diagram list, aliases, `@pin` support, semantic keys, `status` values, limits and header rules come from the service's `list_diagram_types` (cached per `animark.apiUrl`) and fall back to the bundled `src/capabilities.snapshot.json`, which `npm run sync-capabilities` regenerates from animark-web. These replace `src/catalog.generated.ts` and `npm run sync-catalog` / `check-catalog`.
 - The first time a `.animark` file is open the extension makes one `list_diagram_types` request to `animark.apiUrl` (no diagram text).
 
-### Security
-
-- API keys are stored in VS Code's secret storage instead of `settings.json`. New commands: **Set API Key**, **Set AI API Key**, **Clear API Keys**.
-- `animark.apiKey` and `animark.ai.apiKey` are deprecated. A value still in settings is copied into secret storage on startup (an existing secret is never overwritten), and a notification offers to remove the plain-text copy from your user settings. If the copy fails, the setting keeps working.
-
 ### Changed
 
 - `animark.outputDirectory` no longer defaults to `docs/diagrams`. The first time you generate a diagram you choose the folder (suggested `diagrams/`) and the choice is saved to the workspace; an explicitly configured value is used as before.
 - A missing output folder is created only after you confirm.
 - The preview's Theme button reads **Auto / Paper Light / Paper Dark** (Auto follows the IDE). The service renders both themes with the Paper style used by the web Studio.
 - PNG export fills the Paper canvas colour of the theme the service returned instead of leaving the background transparent.
-
 - `render_diagram` requests carry `locale` (`zh-CN` when the editor language starts with `zh`, else `en`). If an older runner rejects the parameter (JSON-RPC -32602), the request is repeated without it and the endpoint is remembered as unsupported.
 - Updated icon.
+- README rewritten for this release: commands, settings, API keys, data and privacy, export and self-hosted setup match what the extension does now.
 
 ### Fixed
 
+- The documentation link in semantic hovers now jumps to the *Support by diagram type* section; the anchor used before only exists in the Chinese interface.
 - Exported SVG and PNG use a Chinese font fallback list (and `xml:lang="zh-CN"` for Chinese-only diagrams), so Chinese labels no longer depend on whichever font the viewer picks. Footnotes written by the service for collapsed edge labels are preserved in both formats.
 - Diagram header recognition now matches the service: dialect headers (`c4-model`, `stateDiagram-v2`, `flowchart-elk`, `ishikawa-beta`, `orgchart`, …), a trailing colon (`flowchart:`), `'` comments and a leading `---` frontmatter block no longer hide the header, so hover, completion and the `@pin` warning work for those files. The syntax highlighter recognises the same headers.
 - AI generators teach one semantic vocabulary (`role`, `status`, `current`, `critical`, `particles`) instead of separate old and new spellings, matching the web AI prompt: no version line, diamonds only for decisions, `current` at most once and only when asked for, `critical` never together with `status: error`, `particles` on the main path only and within the limit. Prompts use the service's own skeleton for the diagram type.
 - Generated diagrams: circular dependencies in `package` diagrams are marked `critical: true` instead of a hard-coded colour; `timeline` writes `current` / `critical` instead of `isActive` / `isCrit`; `pipeline`, `deployment`, `chord` and `sankey` mark the most important connectors with `particles`, never more than the limit.
+
+### Security
+
+- API keys are stored in VS Code's secret storage (`SecretStorage`, the OS keychain where available) instead of `settings.json`, so they no longer end up in settings sync, dotfile repositories or screenshots. New commands: **Set API Key**, **Set AI API Key**, **Clear API Keys**.
+- `animark.apiKey` and `animark.ai.apiKey` are deprecated and will be removed in a future release.
+
+**What upgrading from 0.2.0 means for you if you have a key in settings**
+
+- Nothing to do: on the first start of 0.3.0 the value in your *user* settings is copied into secret storage and keeps working. An existing secret is never overwritten by an old setting.
+- A notification offers **Remove from settings.json**. Accept it to delete the plain-text copy from your *user* settings. Only the user-level setting is migrated and removed; a value kept anywhere else (such as a workspace file) is not touched, so remove it by hand.
+- If the copy fails, the setting keeps working as before and nothing is shown.
+- Anything that already synced the old value (Settings Sync, a dotfiles repository, an old backup) still holds it. If the key matters, rotate it.
+- **Clear API Keys** also removes a leftover plain-text value; otherwise the next start would copy it back.
+- Teams that distribute the key through a shared `settings.json` should switch to each person running **Set API Key**.
 
 ## 0.2.0
 
