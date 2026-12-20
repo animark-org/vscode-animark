@@ -5,8 +5,8 @@ import { currentCapabilities, type Capabilities, type SemanticTarget, type TypeC
 export const SEMANTIC_KEYS = ["role", "status", "current", "critical", "particles", "style"] as const;
 export type SemanticKey = (typeof SEMANTIC_KEYS)[number];
 
-/** 文档站「主题配色与语义高亮」页 (含各图型支持矩阵) */
-export const THEME_DOCS_URL = `https://www.animark.org/docs/reference/themes-and-layout#${encodeURIComponent("各图型支持矩阵")}`;
+/** 文档站「主题配色与语义高亮」页的「各图型支持矩阵」一节。锚点用文档站默认 (英文) 语言的 id; 中文界面的 id 不同, 此时仍会落在该页顶部。 */
+export const THEME_DOCS_URL = "https://www.animark.org/docs/reference/themes-and-layout#support-by-diagram-type";
 const DOCS_LINK = `[Theme colours & semantic highlighting · 主题配色与语义高亮](${THEME_DOCS_URL})`;
 
 /** role 取值 (animark-web AI 提示词的 role 词表); 解析前在文本层展开, 与图型无关 */

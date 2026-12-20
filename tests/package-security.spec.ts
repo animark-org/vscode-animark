@@ -56,9 +56,9 @@ describe("webview CSP and message validation", () => {
   });
 });
 
-describe("v0.2.0 package", () => {
+describe("v0.3.0 package", () => {
   it("has the release metadata", () => {
-    expect(manifest.version).toBe("0.2.0");
+    expect(manifest.version).toBe("0.3.0");
     expect(manifest.engines.vscode).toBe("^1.85.0");
     expect(manifest.icon).toBe("media/icon.png");
     expect(manifest.categories).toContain("Programming Languages");

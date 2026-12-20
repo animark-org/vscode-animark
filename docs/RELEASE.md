@@ -1,0 +1,111 @@
+# First release checklist (v0.3.0)
+
+Do these in order. Steps 1 to 3 are one-time setup; step 4 onwards is the release itself and repeats for later versions (from step 5 only).
+
+The extension ID is `animark-org.animark-vscode` (`publisher` + `name` in `package.json`). **It cannot be changed after the first publish**, on either store. `tests/package-identity.spec.ts` and `scripts/check-release.mjs` fail if either value changes.
+
+Nothing here stores a registry token in GitHub. Both stores use trusted publishing (OIDC): the workflow proves who it is with a short-lived GitHub identity token, and each store exchanges it for a short-lived publishing token.
+
+> Where a store's web page is described below, the field names are my best reading of the store's CLI and docs; I could not open your publisher pages. If a label differs, the values to enter are the same.
+
+## 1. VS Code Marketplace: publisher and trusted publisher
+
+1. Sign in at <https://marketplace.visualstudio.com/manage> with the Microsoft account that will own the publisher.
+2. Create a publisher with ID **`animark-org`** (if it does not exist yet). The ID must match `publisher` in `package.json` exactly.
+3. Open the publisher's management page and add a **trusted publisher** (federated credential) for GitHub Actions with:
+
+   | Field | Value |
+   | --- | --- |
+   | Provider | GitHub Actions |
+   | Repository | `animark-org/vscode-animark` |
+   | Workflow file | `release.yml` |
+   | Environment | `release` (see step 3; the publish jobs run in it) |
+   | Branch or tag | If the policy asks for a ref, use the tag pattern `refs/tags/v*`. Leave it empty if it only offers an environment. |
+
+   Because the job declares `environment: release`, GitHub's identity token names the environment in its subject (`repo:animark-org/vscode-animark:environment:release`), not the tag. If the policy matches on the subject, use that value.
+4. The workflow publishes with `vsce publish --oidc` and the audience `marketplace.visualstudio.com`. No `VSCE_PAT` secret is needed; delete it if one exists.
+
+If the very first `--oidc` publish is refused because the extension does not exist yet, upload `animark-vscode-0.3.0.vsix` once by hand (**New extension > Visual Studio Code** on the management page). Later versions then go through the workflow. (I could not confirm which of the two the Marketplace needs.)
+
+## 2. Open VSX: namespace and trusted publisher
+
+Open VSX supports trusted publishing too (`open-vsx.org/api/version` reports a `trustedPublishingAudience`, and `ovsx` 1.5 has `--trusted-publishing`), so `OVSX_PAT` is not used.
+
+1. Sign in at <https://open-vsx.org> with GitHub, link your Eclipse Foundation account and sign the **Publisher Agreement** (profile page).
+2. Create the namespace **`animark-org`**. This one step needs a personal access token: create one at <https://open-vsx.org/user-settings/tokens>, then run
+
+   ```bash
+   npx ovsx create-namespace animark-org -p <token>
+   ```
+
+   Delete the token afterwards. Optionally claim the namespace (ownership verification) from the namespace page.
+3. At <https://open-vsx.org/user-settings/trusted-publishers> register a trusted publisher:
+
+   | Field | Value |
+   | --- | --- |
+   | Namespace | `animark-org` |
+   | Extension | `animark-vscode` |
+   | Provider | GitHub Actions |
+   | Repository | `animark-org/vscode-animark` |
+   | Workflow file | `release.yml` |
+   | Environment | `release` |
+
+   If Open VSX only accepts a trusted publisher for an extension that already exists, publish v0.3.0 once from your machine with the token (`npx ovsx publish animark-vscode-0.3.0.vsix -p <token>`), register the trusted publisher, and delete the token. Later versions use the workflow. (Unconfirmed; the CLI also mentions a registration code for private repositories, which does not apply to a public one.)
+
+## 3. GitHub: the `release` environment
+
+In `animark-org/vscode-animark`: **Settings > Environments > New environment**, name **`release`** (exactly; the workflow and both trust policies use it).
+
+- **Required reviewers**: add yourself and anyone else who may approve a release. Leave *Prevent self-review* off if you are the only reviewer, otherwise you cannot approve your own run.
+- **Deployment branches and tags**: choose *Selected branches and tags* and add the tag rule `v*`, so only a version tag can reach the secrets-free publish jobs.
+- **Secrets**: none. Do not add `VSCE_PAT` or `OVSX_PAT`.
+
+Optional but worthwhile: a tag ruleset on `v*` (Settings > Rules) so only maintainers can create or move release tags.
+
+The `github-release` job is not in the environment, so the GitHub release (with the `.vsix` attached) is created as soon as packaging passes; the two store jobs then wait for your approval.
+
+## 4. Before tagging
+
+On `main` with the 14d PR merged:
+
+```bash
+git switch main && git pull
+npm ci
+npm run typecheck && npm test
+npx vsce package
+node scripts/check-release.mjs --tag v0.3.0
+node scripts/check-release.mjs --vsix animark-vscode-0.3.0.vsix
+```
+
+Also try the `.vsix` in a clean VS Code profile (`code --profile-temp --install-extension animark-vscode-0.3.0.vsix`): open a `.animark` file, preview, and run **Animark: Set API Key**. To test the key migration, install the old `animark-vscode-0.2.0.vsix`, put a value in `animark.apiKey`, then upgrade.
+
+## 5. Tag and release
+
+```bash
+git tag -a v0.3.0 -m "AniMark for VS Code 0.3.0"
+git push origin v0.3.0
+```
+
+Then, in the Actions tab, open the run:
+
+1. `package` runs the checks and builds `animark-vscode-0.3.0.vsix`.
+2. `publish-vscode` and `publish-ovsx` stop at *Waiting for review*. Approve them (together or one at a time).
+3. If one store fails, fix the cause and use **Re-run failed jobs**; the other is not affected. A version number can be published only once per store, so a failure after upload means the next fix is `0.3.1`.
+
+## 6. Check after publishing
+
+On both stores:
+
+- [ ] The page exists at `animark-org.animark-vscode` and shows version **0.3.0**.
+- [ ] Display name *AniMark*, the new icon, categories, and the publisher name `animark-org`.
+- [ ] README renders, both Paper screenshots load (they are served from the repository's `main`, so the repository must be public), and the *Simplified Chinese* anchor works.
+- [ ] CHANGELOG tab shows the 0.3.0 entry, including the *Security* section.
+- [ ] License (MIT), repository and issue links open.
+- [ ] Marketplace: install from the Extensions view in a clean profile, preview a diagram, run **Set API Key**.
+- [ ] Open VSX: install in an editor that uses it (VSCodium or Cursor), same check.
+- [ ] The GitHub release has `animark-vscode-0.3.0.vsix`, and its checksum matches what you tested in step 4.
+
+## 7. After the release
+
+- Send the animark-web changes in `docs/animark-web-14d-suggestions.md` (the docs still say the extension is in closed beta). Do this once both listings are live.
+- Rotate any API key that used to live in `settings.json` and was synced or committed anywhere (see the 0.3.0 *Security* notes).

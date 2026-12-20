@@ -1,5 +1,7 @@
 name: Release
 
+# Push a tag `v<version>` that matches package.json to run this. See docs/RELEASE.md for the one-time setup
+# (Marketplace and Open VSX trusted publishers, the `release` environment).
 on:
   push:
     tags: ["v*"]
@@ -16,16 +18,21 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - name: Check that the tag matches package.json
-        run: test "$GITHUB_REF_NAME" = "v$(node -p "require('./package.json').version")"
       - run: npm ci
+      - name: Check identity, tag and CHANGELOG
+        run: node scripts/check-release.mjs --tag "$GITHUB_REF_NAME"
       - run: npm run typecheck
       - run: npm test
-      - run: npx @vscode/vsce package
+      - name: Package
+        run: npx vsce package
+      - name: Check the package name and contents
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          node scripts/check-release.mjs --vsix "animark-vscode-${version}.vsix"
       - uses: actions/upload-artifact@v4
         with:
           name: vsix
-          path: "*.vsix"
+          path: animark-vscode-*.vsix
           if-no-files-found: error
 
   github-release:
@@ -37,14 +44,20 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: vsix
-      - run: gh release create "$GITHUB_REF_NAME" *.vsix --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes
+      - run: gh release create "$GITHUB_REF_NAME" animark-vscode-*.vsix --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes
         env:
           GH_TOKEN: ${{ github.token }}
 
   # The two registries are independent jobs, so one failing does not block the other.
+  # Both use trusted publishing (OIDC): there is no stored token to leak. Both wait for a human to approve
+  # the `release` environment, which also becomes part of the identity the registries check.
   publish-vscode:
     needs: package
     runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -55,13 +68,18 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: vsix
-      - run: npm run publish:vscode -- --packagePath *.vsix
-        env:
-          VSCE_PAT: ${{ secrets.VSCE_PAT }}
+      - name: Publish to the VS Code Marketplace
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          npx vsce publish --oidc --packagePath "animark-vscode-${version}.vsix"
 
   publish-ovsx:
     needs: package
     runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -72,6 +90,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: vsix
-      - run: npm run publish:ovsx -- *.vsix
-        env:
-          OVSX_PAT: ${{ secrets.OVSX_PAT }}
+      - name: Publish to Open VSX
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          npx ovsx publish --trusted-publishing "animark-vscode-${version}.vsix"

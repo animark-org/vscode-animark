@@ -6,6 +6,12 @@ Write diagrams as text in `.animark` / `.amk` files or Markdown, preview them be
 
 > **Network use.** This extension is a thin client. Diagrams are rendered, validated and linted by the AniMark service, so their text is sent over HTTPS to `animark.apiUrl` (default `https://www.animark.org/api/mcp`). This happens when you preview, export or lint, and automatically for open `.animark` files and `animark` Markdown blocks while diagnostics are enabled. Use a private endpoint, or set `animark.diagnostics.enabled` to `false`, if that is not acceptable for your content.
 
+![AniMark preview, Paper Light theme](docs/screenshots/readme/preview-paper-light.png)
+
+![AniMark preview, Paper Dark theme](docs/screenshots/readme/preview-paper-dark.png)
+
+*The preview renders with the Paper theme, light and dark, the same as the web Studio. The diagram is [`sample.animark`](docs/screenshots/readme/sample.animark).* Full documentation: [animark.org/docs](https://www.animark.org/docs), and [this extension's page](https://www.animark.org/docs/integrations/vscode-extension).
+
 ## Features
 
 - **Live side preview** of 40 diagram types, refreshed 300 ms after you stop typing. Zoom, pan, fit-to-center, and the same Paper theme as the web Studio: **Theme** in the preview toolbar cycles *Auto* (follows your IDE's light/dark), *Paper Light* and *Paper Dark*. The last good frame stays on screen while the code is temporarily invalid or the service is unreachable.
@@ -123,7 +129,7 @@ npm run package   # builds and writes animark-vscode-<version>.vsix
 
 Capabilities (the 40 diagram types, aliases and dialect headers, `@pin`, semantic keys, `status` values, the particle limit and the header rules) are read from the service's `list_diagram_types` and cached per `animark.apiUrl`. Offline, on an older self-hosted runner, or when the response has an unknown `schemaVersion`, the extension uses `src/capabilities.snapshot.json`. Refresh the snapshot with `npm run sync-capabilities` (reads animark-web's `origin/main` with `git archive`; it never touches that checkout; set `ANIMARK_WEB_DIR` / `ANIMARK_WEB_REF` to change the source). `npm run check-capabilities` verifies it is up to date. Never edit the snapshot by hand.
 
-Use `npm run watch` while developing. To release, update `version` and `CHANGELOG.md`, then push a matching `v<version>` tag.
+Use `npm run watch` while developing. To release, update `version` and `CHANGELOG.md`, then follow [docs/RELEASE.md](docs/RELEASE.md).
 
 ## License
 
@@ -131,22 +137,67 @@ Use `npm run watch` while developing. To release, update `version` and `CHANGELO
 
 ## 简体中文
 
-用文本编写图表（`.animark` / `.amk` 文件或 Markdown 代码块），在编辑器旁实时预览，并在输入时发现架构问题。支持 VS Code 及兼容编辑器（`^1.85.0`）。
+用文本编写图表（`.animark` / `.amk` 文件或 Markdown 代码块），在编辑器旁实时预览，并在输入时发现架构问题。支持 VS Code 及兼容编辑器（`^1.85.0`）。文档：[animark.org/docs](https://www.animark.org/docs)，以及[本扩展的文档页](https://www.animark.org/docs/integrations/vscode-extension)。
 
-- **语法高亮与代码片段**：TextMate 语法，支持 Markdown 内嵌代码块。
-- **侧边实时预览**：40 种图表类型的静态 SVG，支持缩放、平移；预览工具栏的 **Theme** 按钮在 Auto（跟随 IDE 明暗）/ Paper Light / Paper Dark 之间切换，与 Web Studio 同一套 Paper 主题。
-- **架构诊断**：语法错误与架构反模式以波浪线和「问题」面板呈现。
-- **语义键补全与悬停**：在 `{ }` 里补全 `role`、`status`、`current`、`critical`、`particles`、`style`，只列该图型支持的键；`status:` 后只列该图型合法的取值。悬停可看含义、本图型是否支持，并链接到文档站「主题配色与语义高亮」。设置 `animark.diagnostics.style`（默认开）会让校验请求带 `style: true`，显示服务端的样式检查结果。
-- **导出**：SVG 或 2 倍 PNG，与 Studio 导出一样带折叠标签的脚注，并为中文补充字体回退；画布内置文字跟随编辑器显示语言（`zh*` → 中文，其余英文，旧版 runner 自动回退）；**在 Web Studio 中打开**可查看动画与交互视图。
-- **从代码生成图表**：右键文件或文件夹。
-- **快捷键**：`Cmd+K V` / `Ctrl+K V` 打开侧边预览。
+> **网络使用。** 本扩展是瘦客户端：图表由 AniMark 服务渲染、校验和检查，所以图表文本会通过 HTTPS 发送到 `animark.apiUrl`（默认 `https://www.animark.org/api/mcp`）。预览、导出、检查时会发送；诊断开启时，打开的 `.animark` 文件和 Markdown 里的 `animark` 代码块也会自动发送。内容不能外发时，请使用私有端点，或把 `animark.diagnostics.enabled` 设为 `false`。
 
-**私有部署**：将 `animark.apiUrl` 指向自托管的 `animark-runner`（仅接受 `https`，需在前面配置 TLS 反向代理）。*Open in Web Studio* 使用的是 `animark.studioUrl`，需单独设置。
+### 功能
+
+- **语法高亮与代码片段**：TextMate 语法，支持 Markdown 内嵌代码块；40 种图表类型各有一个最小片段 `amk-<type>`。
+- **侧边实时预览**：40 种图表类型的静态 SVG，停止输入 300 ms 后刷新，支持缩放、平移；预览工具栏的 **Theme** 按钮在 Auto（跟随 IDE 明暗）/ Paper Light / Paper Dark 之间切换，与 Web Studio 同一套 Paper 主题。代码暂时无效或服务不可达时，保留上一张有效画面。
+- **语义键补全与悬停**：在 `{ }` 里补全 `role`、`status`、`current`、`critical`、`particles`、`style`，只列该图型支持的键；`status:` 后只列该图型合法的取值。悬停可看含义、本图型是否支持，并链接到文档站「主题配色与语义高亮」。图表列表、别名、`@pin` 支持、取值与上限来自服务（`list_diagram_types`），离线时用内置快照。
+- **架构诊断**：语法错误与架构反模式以波浪线和「问题」面板呈现。开启 `animark.diagnostics.style`（默认开）后，还会显示服务端的样式检查结果（写死的颜色、形状、走线、`particles` 上限、在不画它们的图型里使用 `current` / `critical`）。扩展自己另补三条警告：`status` 取值非法、带 `particles: true` 的连线超过上限、`critical` 与 `status: error` 同时出现。
+- **Markdown 支持**：`.md` / `.mdx` 里每个 ```` ```animark ```` 代码块上方有 `▶ Preview in AniMark`。
+- **导出**：SVG 或 2 倍 PNG，与 Studio 导出一样带折叠标签的脚注，并为中文补充字体回退；画布内置文字跟随编辑器显示语言（`zh*` → 中文，其余英文，旧版 runner 自动回退）。SVG 不内嵌字体，文字用打开它的机器上的字体；PNG 在本机光栅化，底色为所用主题的 Paper 画布色。
+- **在 Web Studio 中打开**：查看动画与交互视图。
+- **从代码生成图表**：右键文件或文件夹，选择 **Generate Diagram from Selection...**。确定性生成器在本地读取文件，不需要 AI 模型；AI 生成器会把所选代码的摘要发给编辑器的语言模型或 `animark.ai.endpoint`。
+- **快捷键**：`Cmd+K V` / `Ctrl+K V` 打开侧边预览（仅在 `.animark` 文件里生效）。
+
+### 命令
+
+| 命令 | 说明 |
+| --- | --- |
+| `Animark: Open Preview to the Side` | 实时预览（`Cmd+K V` / `Ctrl+K V`） |
+| `Animark: Lint Architecture` | 立即检查当前文件并报告结果 |
+| `Animark: Export SVG / PNG` | 把图表保存为图片 |
+| `Animark: Open in Web Studio` | 在浏览器中打开当前图表 |
+| `Animark: Set API Key` | 把服务令牌存入 VS Code 的密钥存储 |
+| `Animark: Set AI API Key` | 把 `animark.ai.endpoint` 的密钥存入密钥存储 |
+| `Animark: Clear API Keys` | 清除两个密钥（以及 settings 里残留的明文） |
+| `Animark: Generate Diagram from Selection...` | 从文件或文件夹生成图表 |
+
+### 设置
+
+设置项与英文表格相同：`animark.apiUrl`、`animark.studioUrl`、`animark.diagnostics.enabled`、`animark.diagnostics.style`、`animark.outputDirectory`、`animark.ai.endpoint`、`animark.ai.model`，以及已弃用的 `animark.apiKey`、`animark.ai.apiKey`。端点与 Studio 地址是机器级设置，工作区不能覆盖，避免令牌被重定向。样式检查只在保存时或停止输入 2 秒后请求，不会每次按键都发，并按「端点 + 图表文本」缓存。预览主题没有设置项，用预览工具栏的 **Theme** 按钮（按用户记住）。
+
+### 私有部署
+
+将 `animark.apiUrl` 指向自托管的 `animark-runner`（企业版），仅接受 `https`，需在前面配置 TLS 反向代理。*Open in Web Studio* 使用的是 `animark.studioUrl`，需单独设置。
 
 **`SSO_REQUIRED`**：组织强制使用 SSO。请通过组织的 SAML SSO 登录并生成新的 API Token，用命令 `Animark: Set API Key` 保存。
 
-**密钥**：API Token 与 AI 密钥保存在 VS Code 的 SecretStorage（系统钥匙串），不再写入 `settings.json`。用 `Animark: Set API Key` / `Animark: Set AI API Key` 设置，`Animark: Clear API Keys` 清除。旧设置项 `animark.apiKey`、`animark.ai.apiKey` 已弃用：启动时会自动搬进 SecretStorage，并提示你一键删除 settings 里的明文；搬迁失败时旧设置仍可继续使用。
+### 密钥
 
-**输出目录**：首次生成时会询问存放位置（建议 `diagrams/`）并记到工作区设置 `animark.outputDirectory`；目录不存在时会先征求确认，不会悄悄创建。
+API Token 与 AI 密钥保存在 VS Code 的 SecretStorage（有系统钥匙串时用钥匙串），不再写入 `settings.json`，所以不会进入设置同步、dotfiles 仓库或截图。用 `Animark: Set API Key` / `Animark: Set AI API Key` 设置，`Animark: Clear API Keys` 清除。旧设置项 `animark.apiKey`、`animark.ai.apiKey` 已弃用：启动时会把用户设置里的值搬进 SecretStorage（已有的密钥不会被覆盖），并提示你一键删除 settings 里的明文；搬迁失败时旧设置仍可继续使用。
 
-**数据与隐私**：默认连接 `https://www.animark.org/api/mcp`。预览、导出、诊断时图表文本会发送到该地址；AI 生成器会把所选代码的摘要发送给编辑器语言模型或 `animark.ai.endpoint`。扩展本身不含遥测代码。设置项见上方表格。
+### 输出目录
+
+首次生成时会询问存放位置（建议 `diagrams/`），并记到工作区设置 `animark.outputDirectory`；你自己设置过的值会原样使用。目录不存在时会先征求确认，不会悄悄创建。
+
+### 数据与隐私
+
+| 内容 | 发送到 | 时机 |
+| --- | --- | --- |
+| 图表文本 | `animark.apiUrl` | 预览、导出、检查、校验生成的图表；诊断开启时，打开的图表会自动发送：停止输入 300 ms 后做语法检查，开启样式检查时再在保存或安静 2 秒后做一次样式检查（文本不变不重复发送） |
+| 不含你的文件内容（`list_diagram_types`） | `animark.apiUrl` | 每个端点一次，首次打开 `.animark` / `.amk` 文件时，用于获取图表列表与能力数据 |
+| API 令牌 | `animark.apiUrl` | 随上述请求发送（如已设置；保存在密钥存储里，不在 settings 里） |
+| 压缩进链接的图表文本 | `animark.studioUrl` | 仅在你运行 *Open in Web Studio* 时 |
+| 所选源文件的摘要 | 编辑器的语言模型，或 `animark.ai.endpoint` | 仅在你运行 AI 生成器时 |
+
+扩展本身不含遥测或统计代码。要停止自动请求，把 `animark.diagnostics.enabled` 设为 `false`。服务如何处理数据，由运营该服务的一方决定。
+
+### 限制
+
+- 每张图表最多 100,000 个字符。托管端点有限流，扩展会等待并重试。
+- 预览是静态图片，动画与交互请用 Web Studio。
+- Markdown 的诊断只覆盖一个文档里的前 10 个 `animark` 代码块。

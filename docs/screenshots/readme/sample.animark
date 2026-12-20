@@ -1,0 +1,12 @@
+blastradius
+title Checkout outage: blast radius
+zone r0 [Epicentre] { severity: critical }
+zone r1 [Affected] { severity: high }
+zone r2 [Isolated] { severity: isolated }
+fault db_down(fault)[Orders DB down] in r0 { errorRate: 100%, status: fatal }
+service api(service)[Orders API] in r1 { latency: 3000ms, status: degraded }
+barrier breaker(barrier)[Circuit breaker] in r2 { threshold: 50% err, status: tripped }
+service user(service)[User service] in r2 { status: healthy }
+db_down -> api: [connection timeout] { particles: true, cascade: true }
+api -> breaker: [error storm] { particles: true, cascade: true }
+breaker -x user: [isolated]
