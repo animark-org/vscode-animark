@@ -53,4 +53,10 @@ The same diagram (`tests/fixtures/footnote-zh.animark`, rendered by animark-web 
 - The Studio PNG has no fixed scale (viewport × DPR); "same as Studio" can only mean same content, footnote, fonts and background logic, not identical pixels.
 - `main` has uncommitted changes to `package.json` and `media/icon.png` in the primary checkout; this branch edits `package.json` (commands, deprecations, one default), so expect to merge those by hand.
 - `preview.ts` and `diagnostics.ts` get a small optional constructor / argument (`onKeysChanged`) and `extension.ts`/`service.ts` change shape; if batch 14b touches those files, resolve by keeping both.
-- Not done: embedding a font in the SVG; `locale` / `colorMode` pass-through (14a: features, not alignment); a `animark.theme` setting.
+- Not done: embedding a font in the SVG; `colorMode` pass-through; a `animark.theme` setting.
+
+## Follow-up: locale
+- `render_diagram` now sends `locale`: `zh-CN` if `vscode.env.language` starts with `zh` (zh-cn, zh-tw, …), else `en` (`renderLocaleOf`, `src/api/client.ts`).
+- Older runners: if the response is JSON-RPC `-32602` (parameter validation) while a locale was sent, the request is repeated once without it and the endpoint URL is remembered as not supporting `locale` (in memory, per client; a different `animark.apiUrl` is tried afresh). Any other error is not retried. A runner that silently ignores unknown keys needs no fallback.
+- `validate()` finds a cached render with or without locale, so it still costs no extra request.
+- Tests: `tests/locale.spec.ts` (zh-cn, zh-tw, en, ja, plus zh / ZH-HK / empty; request bodies; fallback, memory, per-URL scope, no retry on other errors).

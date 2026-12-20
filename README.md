@@ -91,6 +91,7 @@ The extension contains no telemetry or analytics code. To stop automatic request
 
 `Animark: Export SVG / PNG` (or the toolbar buttons) saves what the preview shows.
 
+- **Language of built-in text.** The extension asks the service to draw the canvas's own text (legend, footnote heading and similar) in the editor's display language: `zh-CN` when it starts with `zh` (zh-cn, zh-tw, …), otherwise `en`. An older self-hosted runner that does not know the parameter is asked again without it, and the extension remembers that for the session.
 - **SVG** is the service's SVG, unchanged apart from a Chinese font fallback list. It carries the same footnote as the Studio export (collapsed edge labels become numbered badges, with their full text listed at the bottom left). The SVG does not embed fonts, so text is drawn with the fonts of the machine that opens it; the added fallback list (PingFang SC, Microsoft YaHei, Noto Sans CJK SC and others) keeps Chinese labels on a proper Chinese face.
 - **PNG** is rasterised in the preview at 2x the diagram's size, on the Paper canvas colour for the theme the service returned. Because it is drawn locally, it uses the fonts installed on your machine. The service has no PNG export tool; the PNG attached to its chat previews is capped at 2 MiB and depends on fonts on the server, so it is not used.
 
@@ -132,7 +133,7 @@ Use `npm run watch` while developing. To release, update `version` and `CHANGELO
 - **语法高亮与代码片段**：TextMate 语法，支持 Markdown 内嵌代码块。
 - **侧边实时预览**：40 种图表类型的静态 SVG，支持缩放、平移；预览工具栏的 **Theme** 按钮在 Auto（跟随 IDE 明暗）/ Paper Light / Paper Dark 之间切换，与 Web Studio 同一套 Paper 主题。
 - **架构诊断**：语法错误与架构反模式以波浪线和「问题」面板呈现。
-- **导出**：SVG 或 2 倍 PNG，与 Studio 导出一样带折叠标签的脚注，并为中文补充字体回退；**在 Web Studio 中打开**可查看动画与交互视图。
+- **导出**：SVG 或 2 倍 PNG，与 Studio 导出一样带折叠标签的脚注，并为中文补充字体回退；画布内置文字跟随编辑器显示语言（`zh*` → 中文，其余英文，旧版 runner 自动回退）；**在 Web Studio 中打开**可查看动画与交互视图。
 - **从代码生成图表**：右键文件或文件夹。
 - **快捷键**：`Cmd+K V` / `Ctrl+K V` 打开侧边预览。
 

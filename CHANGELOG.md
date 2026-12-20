@@ -14,6 +14,8 @@
 - The preview's Theme button reads **Auto / Paper Light / Paper Dark** (Auto follows the IDE). The service renders both themes with the Paper style used by the web Studio.
 - PNG export fills the Paper canvas colour of the theme the service returned instead of leaving the background transparent.
 
+- `render_diagram` requests carry `locale` (`zh-CN` when the editor language starts with `zh`, else `en`). If an older runner rejects the parameter (JSON-RPC -32602), the request is repeated without it and the endpoint is remembered as unsupported.
+
 ### Fixed
 
 - Exported SVG and PNG use a Chinese font fallback list (and `xml:lang="zh-CN"` for Chinese-only diagrams), so Chinese labels no longer depend on whichever font the viewer picks. Footnotes written by the service for collapsed edge labels are preserved in both formats.
