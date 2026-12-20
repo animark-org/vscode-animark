@@ -106,6 +106,8 @@ export class AnimarkClient {
   private readonly noLocale = new Set<string>();
   /** 不认识 style 参数的端点 (旧版 runner): 之后不再带 style */
   private readonly noStyle = new Set<string>();
+  /** style: true 的校验结果, 键 = apiUrl + DSL; 内容没变就不再请求 */
+  private readonly styleCache = new Map<string, ValidationResult>();
 
   constructor(
     private readonly settings: () => { apiUrl?: string; apiKey?: string },
@@ -161,13 +163,24 @@ export class AnimarkClient {
       }
       return this.validationOf(await this.call("validate_dsl", { dsl }));
     }
+    const key = JSON.stringify([config.apiUrl, dsl]);
+    const hit = this.styleCache.get(key);
+    if (hit) return hit;
     try {
-      return this.validationOf(await this.call("validate_dsl", { dsl, style: true }));
+      const result = this.validationOf(await this.call("validate_dsl", { dsl, style: true }));
+      this.styleCache.set(key, result);
+      if (this.styleCache.size > CACHE_ENTRIES) this.styleCache.delete(this.styleCache.keys().next().value as string);
+      return result;
     } catch (e) {
       if (!(e instanceof RemoteError && e.invalidParams)) throw e;
       this.noStyle.add(config.apiUrl);
       return this.validate(dsl);
     }
+  }
+
+  /** 这份 DSL 已有的 style 校验结果 (语法诊断直接用它, 不再单独请求); 没有则 undefined */
+  cachedStyle(dsl: string): ValidationResult | undefined {
+    return this.styleCache.get(JSON.stringify([resolveServiceConfig(this.settings()).apiUrl, dsl]));
   }
 
   /** 该端点是否已知不支持 style (此时扩展本地补语义 warning) */

@@ -38,7 +38,7 @@ Write diagrams as text in `.animark` / `.amk` files or Markdown, preview them be
 | `animark.apiKey` | empty | **Deprecated.** Use `Animark: Set API Key`. A value left here is moved to secret storage on startup |
 | `animark.studioUrl` | `https://www.animark.org` | Web Studio used by *Open in Web Studio* |
 | `animark.diagnostics.enabled` | `true` | Check diagrams as you type |
-| `animark.diagnostics.style` | `true` | Also ask the service for style findings (`validate_dsl` with `style: true`). One extra validation request per check; endpoints that do not know the option are detected automatically |
+| `animark.diagnostics.style` | `true` | Also ask the service for style findings (`validate_dsl` with `style: true`). Style findings are requested only on save or after 2 seconds without typing, never on every keystroke, and are cached per endpoint and diagram text, so unchanged text is not sent again. The same response also refreshes the syntax diagnostics. Endpoints that do not know the option are detected automatically |
 | `animark.outputDirectory` | empty | Where generated diagrams are saved. Empty = ask the first time you generate (suggested `diagrams/`) and remember the answer for the workspace |
 | `animark.ai.endpoint` | empty | Fallback model for AI generators (OpenAI-compatible, Ollama or Anthropic) |
 | `animark.ai.apiKey` | empty | **Deprecated.** Use `Animark: Set AI API Key` |
@@ -82,7 +82,7 @@ If you see *"Organization enforces SSO…"*, your organization requires SAML sin
 
 | What | Sent to | When |
 | --- | --- | --- |
-| Diagram text | `animark.apiUrl` | Preview, export, lint, validating a generated diagram, and automatically for open diagrams while diagnostics are enabled |
+| Diagram text | `animark.apiUrl` | Preview, export, lint, validating a generated diagram, and automatically for open diagrams while diagnostics are enabled: a syntax check 300 ms after you stop typing (reusing the preview's render when possible), and, if `animark.diagnostics.style` is on, one style check on save or after 2 seconds of quiet (not repeated for unchanged text) |
 | Nothing from your files (`list_diagram_types`) | `animark.apiUrl` | Once per endpoint, the first time a `.animark` / `.amk` file is open: fetches the diagram list and capabilities |
 | API token | `animark.apiUrl` | With each of those requests, if set (kept in secret storage, not in settings) |
 | Diagram text, compressed into the link | `animark.studioUrl` | Only when you run *Open in Web Studio* |

@@ -15,17 +15,17 @@ export function isLintable(dsl: string): boolean {
 }
 
 export interface AnalyzeOptions {
-  /** 校验请求带 style: true (animark.diagnostics.style) */
+  /** 现在就发带 style: true 的校验 (animark.diagnostics.style 开启, 且是保存或停止输入之后); 否则只在已有该 DSL 的 style 结果时复用它 */
   style?: boolean;
 }
 
-export async function analyzeDsl(dsl: string, lineOffset: number, service: Pick<AnimarkClient, "validate" | "lint">, options: AnalyzeOptions = {}): Promise<DiagnosticSpec[]> {
+export async function analyzeDsl(dsl: string, lineOffset: number, service: Pick<AnimarkClient, "validate" | "lint"> & Partial<Pick<AnimarkClient, "cachedStyle">>, options: AnalyzeOptions = {}): Promise<DiagnosticSpec[]> {
   if (!dsl.trim()) return [];
   const lines = dsl.split(/\r\n|\r|\n/);
   if (dsl.length > MAX_DSL_CHARS) {
     return issuesToDiagnostics([{ code: "DSL_TOO_LARGE", message: `Diagram exceeds ${MAX_DSL_CHARS} characters and was not checked.` }], "warning", lines, lineOffset);
   }
-  const v = await service.validate(dsl, { style: options.style === true });
+  const v = options.style === true ? await service.validate(dsl, { style: true }) : (service.cachedStyle?.(dsl) ?? (await service.validate(dsl)));
   const warnings = v.warnings ?? [];
   const out = [...issuesToDiagnostics(v.errors, "error", lines, lineOffset), ...warningsToDiagnostics(warnings, lines, lineOffset)];
   // 服务端已经报过的不重复: 同名规则 (max-particle-edges) 或同一行已有的 INVALID_ATTRIBUTE 解析错误

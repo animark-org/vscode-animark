@@ -101,6 +101,6 @@ describe("merged with the service verdict (analyzeDsl)", () => {
     const spy = { validate: async (_d: string, o: unknown) => (seen.push(o), { valid: true, errors: [] }), lint: async () => ({ diagnostics: [] }) } as never;
     await analyzeDsl("flowchart\nnode a : A", 0, spy);
     await analyzeDsl("flowchart\nnode a : A", 0, spy, { style: true });
-    expect(seen).toEqual([{ style: false }, { style: true }]);
+    expect(seen).toEqual([undefined, { style: true }]); // no style: plain validate (reuses the render verdict)
   });
 });

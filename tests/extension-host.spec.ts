@@ -59,6 +59,7 @@ vi.mock("vscode", () => {
       onDidChangeTextDocument: fake.on("change"),
       onDidOpenTextDocument: fake.on("open"),
       onDidCloseTextDocument: fake.on("close"),
+      onDidSaveTextDocument: fake.on("save"),
       onDidChangeConfiguration: fake.on("config"),
     },
     window: {
@@ -74,6 +75,7 @@ vi.mock("vscode", () => {
   };
 });
 
+import { AnimarkClient } from "../src/api/client";
 import { RemoteError } from "../src/api/errors";
 import { registerDiagnostics } from "../src/diagnostics";
 import { PreviewManager } from "../src/preview";
@@ -175,5 +177,74 @@ describe("editor diagnostics", () => {
     await vi.advanceTimersByTimeAsync(300);
     expect(found()).toHaveLength(1);
     expect(fake.status.at(-1)).toContain("offline");
+  });
+});
+
+describe("style check throttling", () => {
+  const sent: Array<{ name: string; args: Record<string, unknown> }> = [];
+  const fetchImpl = (async (_u: unknown, init: { body: string }) => {
+    const { id, params } = JSON.parse(init.body);
+    sent.push({ name: params.name, args: params.arguments });
+    if (params.name === "lint_architecture") return Response.json({ jsonrpc: "2.0", id, result: { structuredContent: { supported: true, diagnostics: [] } } });
+    const warnings = params.arguments.style ? [{ line: 2, code: "no-literal-color", message: "colour", severity: "info" }] : [];
+    return Response.json({ jsonrpc: "2.0", id, result: { structuredContent: { valid: true, errors: [], warnings } } });
+  }) as unknown as typeof fetch;
+  const styleCalls = () => sent.filter((c) => c.args.style === true).length;
+  const syntaxCalls = () => sent.filter((c) => c.name === "validate_dsl" && !c.args.style).length;
+  const found = () => fake.diagnostics.get("file:///a.animark");
+
+  async function start() {
+    sent.length = 0;
+    registerDiagnostics(new AnimarkClient(() => ({}), fetchImpl));
+    await vi.advanceTimersByTimeAsync(300);
+  }
+
+  it("ten edits in a row make one style request, after 2 s of quiet; syntax checks stay on the 300 ms debounce", async () => {
+    await start();
+    sent.length = 0;
+    for (let i = 0; i < 10; i++) {
+      type(`flowchart\na -> b${i}`);
+      await vi.advanceTimersByTimeAsync(400);
+    }
+    expect(styleCalls()).toBe(0); // still typing: only syntax checks so far
+    expect(syntaxCalls()).toBeGreaterThan(0);
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(styleCalls()).toBe(1);
+    // the same response also refreshed the diagnostics: no separate validate for it
+    await vi.waitFor(() => expect(found()).toMatchObject([{ message: "colour", severity: 2 }]));
+  });
+
+  it("a quick burst (edits within 300 ms) makes one syntax request and, 2 s later, one style request", async () => {
+    await start();
+    await vi.advanceTimersByTimeAsync(2500);
+    sent.length = 0;
+    for (let i = 0; i < 10; i++) {
+      type(`flowchart\nx -> y${i}`);
+      await vi.advanceTimersByTimeAsync(50);
+    }
+    await vi.advanceTimersByTimeAsync(300);
+    expect(sent.filter((c) => c.name === "validate_dsl")).toHaveLength(1);
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(styleCalls()).toBe(1);
+  });
+
+  it("saving triggers the style check at once; saving the same content again does not send another", async () => {
+    await start();
+    await vi.advanceTimersByTimeAsync(2500);
+    sent.length = 0;
+    type("flowchart\nsave -> me");
+    fake.fire("save", doc);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(styleCalls()).toBe(1);
+    await vi.advanceTimersByTimeAsync(5000); // the idle timer was cancelled by the save
+    expect(styleCalls()).toBe(1);
+    fake.fire("save", doc);
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(styleCalls()).toBe(1);
+    // the plain syntax re-check after the style result reuses it instead of asking again
+    type("flowchart\nsave -> me");
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(styleCalls()).toBe(1);
+    expect(syntaxCalls()).toBe(0);
   });
 });

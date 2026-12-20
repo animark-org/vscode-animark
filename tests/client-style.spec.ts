@@ -23,6 +23,23 @@ describe("validate with style findings (animark.diagnostics.style)", () => {
     expect(r.warnings?.[0]).toMatchObject({ code: "no-literal-color", severity: "info", fix: "Delete it." });
   });
 
+  it("caches the style result per apiUrl + DSL: unchanged content is not asked again, other content or endpoint is", async () => {
+    const f = fetchOf(reply({ ...valid, warnings: [{ message: "w" }] }));
+    let url = "https://a.example/api/mcp";
+    const c = new AnimarkClient(() => ({ apiUrl: url }), f);
+    expect(c.cachedStyle("flowchart\na")).toBeUndefined();
+    await c.validate("flowchart\na", { style: true });
+    await c.validate("flowchart\na", { style: true });
+    expect(f).toHaveBeenCalledTimes(1);
+    expect(c.cachedStyle("flowchart\na")?.warnings).toHaveLength(1);
+    await c.validate("flowchart\nb", { style: true });
+    expect(f).toHaveBeenCalledTimes(2);
+    url = "https://b.example/api/mcp";
+    expect(c.cachedStyle("flowchart\na")).toBeUndefined();
+    await c.validate("flowchart\na", { style: true });
+    expect(f).toHaveBeenCalledTimes(3);
+  });
+
   it("does not send style when it is off: the request is exactly the old one", async () => {
     const f = fetchOf(reply(valid));
     await new AnimarkClient(() => ({}), f).validate("flowchart\na");
