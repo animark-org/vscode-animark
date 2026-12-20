@@ -8,11 +8,11 @@ Write diagrams as text in `.animark` / `.amk` files or Markdown, preview them be
 
 ## Features
 
-- **Live side preview** of 40 diagram types, refreshed 300 ms after you stop typing. Zoom, pan, fit-to-center, and a theme that follows your IDE (or is pinned to light / dark). The last good frame stays on screen while the code is temporarily invalid or the service is unreachable.
+- **Live side preview** of 40 diagram types, refreshed 300 ms after you stop typing. Zoom, pan, fit-to-center, and the same Paper theme as the web Studio: **Theme** in the preview toolbar cycles *Auto* (follows your IDE's light/dark), *Paper Light* and *Paper Dark*. The last good frame stays on screen while the code is temporarily invalid or the service is unreachable.
 - **Architecture diagnostics**: syntax errors and warnings as squiggles and Problems entries. `architecture`, `c4`, `deployment`, `flowchart` and `component` diagrams are also checked for anti-patterns such as direct database access from entry points and synchronous dependency cycles.
 - **Markdown support**: a `▶ Preview in AniMark` CodeLens above every ```` ```animark ```` block in `.md` / `.mdx`.
 - **Language support**: syntax highlighting for headers, keywords, node properties, edge arrows, comments and layout hints, plus snippets (`amk-flow`, `amk-seq`, `amk-arch`, `amk-c4`, `amk-er`, `amk-tracing`, `amk-blast`, `amk-lineage`, `amk-wardley`, `amk-consensus`, `amk-chord`, `amk-sankey`).
-- **Export** to SVG or 2x PNG.
+- **Export** to SVG or 2x PNG. Both match the web Studio's export, including the footnote that lists the full text of collapsed edge labels. See [Export](#export).
 - **Open in Web Studio** for the animated, interactive view.
 - **Generate from your code**: right-click files or folders and choose **Generate Diagram from Selection...**.
 
@@ -24,6 +24,9 @@ Write diagrams as text in `.animark` / `.amk` files or Markdown, preview them be
 | `Animark: Lint Architecture` | Check the active file now and report the results |
 | `Animark: Export SVG / PNG` | Save the diagram as an image |
 | `Animark: Open in Web Studio` | Open the current diagram in the browser |
+| `Animark: Set API Key` | Store the service token in VS Code's secret storage |
+| `Animark: Set AI API Key` | Store the key for `animark.ai.endpoint` in secret storage |
+| `Animark: Clear API Keys` | Remove both keys (and any plain-text copy left in settings) |
 | `Animark: Generate Diagram from Selection...` | Build a diagram from files or folders |
 
 ## Settings
@@ -31,15 +34,27 @@ Write diagrams as text in `.animark` / `.amk` files or Markdown, preview them be
 | Setting | Default | Description |
 | --- | --- | --- |
 | `animark.apiUrl` | `https://www.animark.org/api/mcp` | Service endpoint. `https` only; no credentials, query string or fragment |
-| `animark.apiKey` | empty | Optional token sent as `Authorization: Bearer <token>` |
+| `animark.apiKey` | empty | **Deprecated.** Use `Animark: Set API Key`. A value left here is moved to secret storage on startup |
 | `animark.studioUrl` | `https://www.animark.org` | Web Studio used by *Open in Web Studio* |
 | `animark.diagnostics.enabled` | `true` | Check diagrams as you type |
-| `animark.outputDirectory` | `docs/diagrams` | Where generated diagrams are saved |
+| `animark.outputDirectory` | empty | Where generated diagrams are saved. Empty = ask the first time you generate (suggested `diagrams/`) and remember the answer for the workspace |
 | `animark.ai.endpoint` | empty | Fallback model for AI generators (OpenAI-compatible, Ollama or Anthropic) |
-| `animark.ai.apiKey` | empty | API key for that model endpoint |
+| `animark.ai.apiKey` | empty | **Deprecated.** Use `Animark: Set AI API Key` |
 | `animark.ai.model` | empty | Model name |
 
-The endpoint, Studio URL and key settings are machine-scoped: a workspace cannot override them and redirect your token. Settings are stored as plain text in your user settings file.
+The endpoint and Studio URL settings are machine-scoped: a workspace cannot override them and redirect your token.
+
+There is no setting for the preview theme: use the **Theme** button in the preview toolbar (the choice is remembered per user).
+
+### API keys
+
+Keys are stored with VS Code's `SecretStorage` (the OS keychain where available), not in `settings.json`, so they do not end up in settings sync, dotfile repositories or screenshots. Set them with `Animark: Set API Key` and `Animark: Set AI API Key`; `Animark: Clear API Keys` removes both.
+
+If an earlier version left a key in `animark.apiKey` or `animark.ai.apiKey`, it is copied into secret storage when the extension starts, and a notification offers **Remove from settings.json** to delete the plain-text copy from your user settings. If the copy fails, the setting keeps working as before. An existing secret is never overwritten by an old setting. Both settings are deprecated and will be removed in a future release.
+
+### Output folder
+
+The first time you run **Generate Diagram from Selection...** in a workspace, you pick where files go (suggested: `diagrams/`, or any other folder). The choice is saved to the workspace's `animark.outputDirectory`. If you have set that setting yourself it is used as is. A folder that does not exist is created only after you confirm.
 
 ## Self-hosted and enterprise setup
 
@@ -47,29 +62,37 @@ By default the extension talks to `https://www.animark.org/api/mcp`. To keep dia
 
 ```json
 {
-  "animark.apiUrl": "https://animark.example.internal/api/mcp",
-  "animark.apiKey": "<your token>"
+  "animark.apiUrl": "https://animark.example.internal/api/mcp"
 }
 ```
 
+Then run `Animark: Set API Key` and paste your token; it is kept in secret storage rather than in this file.
+
 - The extension only accepts `https`. The runner listens on plain HTTP, so put a TLS-terminating reverse proxy in front of it, with a certificate your editor trusts.
-- If the runner is started with `ANIMARK_RUNNER_TOKEN`, use that value as `animark.apiKey`.
+- If the runner is started with `ANIMARK_RUNNER_TOKEN`, run `Animark: Set API Key` and enter that value.
 - `animark.apiUrl` does not change *Open in Web Studio*, which follows `animark.studioUrl` (default `https://www.animark.org`).
 
 ### `SSO_REQUIRED`
 
-If you see *"Organization enforces SSO…"*, your organization requires SAML single sign-on. Sign in through your organization's SSO, generate a new API token, and put it in `animark.apiKey`. Any other 401 or 403 means the token itself was rejected.
+If you see *"Organization enforces SSO…"*, your organization requires SAML single sign-on. Sign in through your organization's SSO, generate a new API token, and enter it with `Animark: Set API Key`. Any other 401 or 403 means the token itself was rejected.
 
 ## Data and privacy
 
 | What | Sent to | When |
 | --- | --- | --- |
 | Diagram text | `animark.apiUrl` | Preview, export, lint, validating a generated diagram, and automatically for open diagrams while diagnostics are enabled |
-| API token | `animark.apiUrl` | With each of those requests, if set |
+| API token | `animark.apiUrl` | With each of those requests, if set (kept in secret storage, not in settings) |
 | Diagram text, compressed into the link | `animark.studioUrl` | Only when you run *Open in Web Studio* |
 | Summary of the selected source files | The editor's language model, or `animark.ai.endpoint` | Only when you run an AI generator |
 
 The extension contains no telemetry or analytics code. To stop automatic requests, set `animark.diagnostics.enabled` to `false`. What a service does with the data is governed by whoever operates it.
+
+## Export
+
+`Animark: Export SVG / PNG` (or the toolbar buttons) saves what the preview shows.
+
+- **SVG** is the service's SVG, unchanged apart from a Chinese font fallback list. It carries the same footnote as the Studio export (collapsed edge labels become numbered badges, with their full text listed at the bottom left). The SVG does not embed fonts, so text is drawn with the fonts of the machine that opens it; the added fallback list (PingFang SC, Microsoft YaHei, Noto Sans CJK SC and others) keeps Chinese labels on a proper Chinese face.
+- **PNG** is rasterised in the preview at 2x the diagram's size, on the Paper canvas colour for the theme the service returned. Because it is drawn locally, it uses the fonts installed on your machine. The service has no PNG export tool; the PNG attached to its chat previews is capped at 2 MiB and depends on fonts on the server, so it is not used.
 
 ## Generating diagrams
 
@@ -107,14 +130,18 @@ Use `npm run watch` while developing. To release, update `version` and `CHANGELO
 用文本编写图表（`.animark` / `.amk` 文件或 Markdown 代码块），在编辑器旁实时预览，并在输入时发现架构问题。支持 VS Code 及兼容编辑器（`^1.85.0`）。
 
 - **语法高亮与代码片段**：TextMate 语法，支持 Markdown 内嵌代码块。
-- **侧边实时预览**：40 种图表类型的静态 SVG，支持缩放、平移与明暗主题。
+- **侧边实时预览**：40 种图表类型的静态 SVG，支持缩放、平移；预览工具栏的 **Theme** 按钮在 Auto（跟随 IDE 明暗）/ Paper Light / Paper Dark 之间切换，与 Web Studio 同一套 Paper 主题。
 - **架构诊断**：语法错误与架构反模式以波浪线和「问题」面板呈现。
-- **导出**：SVG 或 2 倍 PNG；**在 Web Studio 中打开**可查看动画与交互视图。
+- **导出**：SVG 或 2 倍 PNG，与 Studio 导出一样带折叠标签的脚注，并为中文补充字体回退；**在 Web Studio 中打开**可查看动画与交互视图。
 - **从代码生成图表**：右键文件或文件夹。
 - **快捷键**：`Cmd+K V` / `Ctrl+K V` 打开侧边预览。
 
 **私有部署**：将 `animark.apiUrl` 指向自托管的 `animark-runner`（仅接受 `https`，需在前面配置 TLS 反向代理）。*Open in Web Studio* 使用的是 `animark.studioUrl`，需单独设置。
 
-**`SSO_REQUIRED`**：组织强制使用 SSO。请通过组织的 SAML SSO 登录并生成新的 API Token，填入 `animark.apiKey`。
+**`SSO_REQUIRED`**：组织强制使用 SSO。请通过组织的 SAML SSO 登录并生成新的 API Token，用命令 `Animark: Set API Key` 保存。
+
+**密钥**：API Token 与 AI 密钥保存在 VS Code 的 SecretStorage（系统钥匙串），不再写入 `settings.json`。用 `Animark: Set API Key` / `Animark: Set AI API Key` 设置，`Animark: Clear API Keys` 清除。旧设置项 `animark.apiKey`、`animark.ai.apiKey` 已弃用：启动时会自动搬进 SecretStorage，并提示你一键删除 settings 里的明文；搬迁失败时旧设置仍可继续使用。
+
+**输出目录**：首次生成时会询问存放位置（建议 `diagrams/`）并记到工作区设置 `animark.outputDirectory`；目录不存在时会先征求确认，不会悄悄创建。
 
 **数据与隐私**：默认连接 `https://www.animark.org/api/mcp`。预览、导出、诊断时图表文本会发送到该地址；AI 生成器会把所选代码的摘要发送给编辑器语言模型或 `animark.ai.endpoint`。扩展本身不含遥测代码。设置项见上方表格。

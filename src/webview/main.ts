@@ -1,5 +1,6 @@
 // Webview 客户端: 只负责展示服务端返回的 SVG (经 <img> 加载, 脚本不可执行) 与缩放 / 平移 / PNG 导出。
 import { parseHostMessage, type ThemePref, type WebviewToHost } from "../protocol";
+import { PAPER_CANVAS, pngExportSize } from "../export";
 import { bannerText } from "./banner";
 import { clampPan, clampZoom, fitView, percent, zoomAt, ZOOM_STEP, type View } from "./viewport-math";
 
@@ -17,7 +18,7 @@ app.innerHTML = `
     <button id="btn-zin" title="Zoom in">+</button>
     <button id="btn-fit" title="Fit and center the diagram">Fit</button>
     <span id="zoom-label" class="zoom-label" aria-live="polite">100%</span>
-    <button id="btn-theme" title="Diagram theme: Auto (follow IDE) / Light / Dark">Theme: Auto</button>
+    <button id="btn-theme" title="Diagram theme: Auto (follows the IDE light/dark) / Paper Light / Paper Dark">Theme: Auto</button>
   </div>
   <div class="group">
     <button id="btn-svg" title="Save the diagram as SVG">Export SVG</button>
@@ -41,6 +42,8 @@ let view: View = { scale: 1, ox: 0, oy: 0 };
 let fitMode = true;
 let lastKey: string | undefined;
 let pref: ThemePref = "auto";
+let frameTheme: "light" | "dark" = "light";
+const THEME_LABEL: Record<ThemePref, string> = { auto: "Auto", light: "Paper Light", dark: "Paper Dark" };
 let seq = 0;
 
 const size = () => ({ w: img?.naturalWidth || 1, h: img?.naturalHeight || 1 });
@@ -114,6 +117,7 @@ async function render(svg: string, theme: "light" | "dark", key: string): Promis
     img = next;
     svgSource = svg;
     wrapper.dataset.theme = theme;
+    frameTheme = theme;
     showStatus(null);
     if (key !== lastKey || fitMode) fit();
     else setView(view);
@@ -129,11 +133,15 @@ async function exportPng(): Promise<void> {
   if (!svgSource) return showStatus("Nothing to export yet.");
   const source = await load(svgSource);
   const { naturalWidth: w, naturalHeight: h } = source;
-  const k = Math.min(2, 16000 / Math.max(w, h));
+  const target = pngExportSize(w, h);
   const out = document.createElement("canvas");
-  out.width = Math.round(w * k);
-  out.height = Math.round(h * k);
-  out.getContext("2d")!.drawImage(source, 0, 0, out.width, out.height);
+  out.width = target.width;
+  out.height = target.height;
+  const ctx = out.getContext("2d")!;
+  // 与 Studio 的 PNG 一样铺 Paper 画布底色 (按服务端实际返回的主题), 而不是透明
+  ctx.fillStyle = PAPER_CANVAS[frameTheme];
+  ctx.fillRect(0, 0, out.width, out.height);
+  ctx.drawImage(source, 0, 0, out.width, out.height);
   send({ type: "exportPng", dataUrl: out.toDataURL("image/png") });
 }
 const exportPngSafe = () => void exportPng().catch(() => showStatus("PNG export failed."));
@@ -198,7 +206,7 @@ window.addEventListener("message", (e: MessageEvent<unknown>) => {
       break;
     case "themePref":
       pref = m.pref;
-      $("btn-theme").textContent = `Theme: ${pref[0].toUpperCase()}${pref.slice(1)}`;
+      $("btn-theme").textContent = `Theme: ${THEME_LABEL[pref]}`;
       break;
     case "exportPng":
       exportPngSafe();

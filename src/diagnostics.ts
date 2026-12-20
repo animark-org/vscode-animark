@@ -32,7 +32,7 @@ const sourcesOf = (doc: vscode.TextDocument): Array<{ dsl: string; offset: numbe
     : extractDslBlocks(doc.getText()).slice(0, MAX_BLOCKS).map((b) => ({ dsl: b.dsl, offset: b.contentStartLine }));
 
 /** 文档打开 / 变更 (300ms 防抖) 时调用远端校验与 lint, 映射为波浪线与 Problems 条目 */
-export function registerDiagnostics(client: AnimarkClient): vscode.Disposable {
+export function registerDiagnostics(client: AnimarkClient, onKeysChanged?: (fn: () => void) => { dispose(): void }): vscode.Disposable {
   const collection = vscode.languages.createDiagnosticCollection("animark");
   const timers = new Map<string, ReturnType<typeof setTimeout>>();
   const enabled = () => vscode.workspace.getConfiguration("animark").get<boolean>("diagnostics.enabled", true);
@@ -95,6 +95,7 @@ export function registerDiagnostics(client: AnimarkClient): vscode.Disposable {
     vscode.workspace.onDidChangeConfiguration((e) => {
       if (e.affectsConfiguration("animark.diagnostics.enabled") || affectsService(e)) for (const doc of vscode.workspace.textDocuments) schedule(doc);
     }),
+    onKeysChanged?.(() => { for (const doc of vscode.workspace.textDocuments) schedule(doc); }) ?? { dispose() {} },
     { dispose: () => timers.forEach((t) => clearTimeout(t)) },
   );
 }

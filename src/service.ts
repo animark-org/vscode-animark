@@ -1,12 +1,11 @@
-// 设置项 → 共享客户端实例 (预览、诊断、生成器共用缓存与限流冷却)。
+// 设置项 + SecretStorage → 共享客户端实例 (预览、诊断、生成器共用缓存与限流冷却)。
 import * as vscode from "vscode";
 import { AnimarkClient } from "./api/client";
+import type { KeyStore } from "./secrets";
 
-export function createClient(): AnimarkClient {
-  return new AnimarkClient(() => {
-    const cfg = vscode.workspace.getConfiguration("animark");
-    return { apiUrl: cfg.get<string>("apiUrl"), apiKey: cfg.get<string>("apiKey") };
-  });
+export function createClient(keys: KeyStore): AnimarkClient {
+  return new AnimarkClient(() => ({ apiUrl: vscode.workspace.getConfiguration("animark").get<string>("apiUrl"), apiKey: keys.get("api") }));
 }
 
+/** 地址设置或密钥变化: 预览与诊断据此重发请求 (密钥变化来自 KeyStore.onDidChange) */
 export const affectsService = (e: vscode.ConfigurationChangeEvent): boolean => e.affectsConfiguration("animark.apiUrl") || e.affectsConfiguration("animark.apiKey");

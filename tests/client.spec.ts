@@ -132,6 +132,6 @@ describe("403 responses", () => {
 
   it("explains SSO_REQUIRED and keeps the apiKey hint for other 403s", async () => {
     await expect(validate(JSON.stringify({ code: "SSO_REQUIRED" }))).rejects.toMatchObject({ kind: "auth", message: expect.stringContaining("Organization enforces SSO") });
-    await expect(validate("Forbidden")).rejects.toMatchObject({ kind: "auth", message: expect.stringContaining("Check animark.apiKey") });
+    await expect(validate("Forbidden")).rejects.toMatchObject({ kind: "auth", message: expect.stringContaining("Set API Key") });
   });
 });

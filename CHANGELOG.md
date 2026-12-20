@@ -1,5 +1,23 @@
 # Changelog
 
+## Unreleased
+
+### Security
+
+- API keys are stored in VS Code's secret storage instead of `settings.json`. New commands: **Set API Key**, **Set AI API Key**, **Clear API Keys**.
+- `animark.apiKey` and `animark.ai.apiKey` are deprecated. A value still in settings is copied into secret storage on startup (an existing secret is never overwritten), and a notification offers to remove the plain-text copy from your user settings. If the copy fails, the setting keeps working.
+
+### Changed
+
+- `animark.outputDirectory` no longer defaults to `docs/diagrams`. The first time you generate a diagram you choose the folder (suggested `diagrams/`) and the choice is saved to the workspace; an explicitly configured value is used as before.
+- A missing output folder is created only after you confirm.
+- The preview's Theme button reads **Auto / Paper Light / Paper Dark** (Auto follows the IDE). The service renders both themes with the Paper style used by the web Studio.
+- PNG export fills the Paper canvas colour of the theme the service returned instead of leaving the background transparent.
+
+### Fixed
+
+- Exported SVG and PNG use a Chinese font fallback list (and `xml:lang="zh-CN"` for Chinese-only diagrams), so Chinese labels no longer depend on whichever font the viewer picks. Footnotes written by the service for collapsed edge labels are preserved in both formats.
+
 ## 0.2.0
 
 ### Changed

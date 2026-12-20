@@ -178,6 +178,6 @@ describe("generate-from-selection contribution", () => {
     expect(p["animark.ai.endpoint"].default).toBe("");
     expect(p["animark.ai.apiKey"].default).toBe("");
     expect(p["animark.ai.model"].default).toBe("");
-    expect(p["animark.outputDirectory"].default).toBe("docs/diagrams");
+    expect(p["animark.outputDirectory"].default).toBe(""); // empty = ask on first generation (suggested diagrams/)
   });
 });

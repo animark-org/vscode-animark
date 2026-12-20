@@ -185,7 +185,7 @@ export class AnimarkClient {
     }
     // the code may arrive as a JSON field, inside a JSON-RPC error or as plain text from a gateway
     if (res.status === 403 && text.includes("SSO_REQUIRED")) throw new RemoteError("auth", SSO_REQUIRED_MESSAGE);
-    if (res.status === 401 || res.status === 403) throw new RemoteError("auth", `The service rejected the request (HTTP ${res.status}). Check animark.apiKey.`);
+    if (res.status === 401 || res.status === 403) throw new RemoteError("auth", `The service rejected the request (HTTP ${res.status}). Run “Animark: Set API Key” to update it.`);
     if (!res.ok) throw new RemoteError("server", `The AniMark service returned HTTP ${res.status}.`);
     const rpc = rpcMessage(text, res.headers.get("content-type") ?? "", id) as
       | { result?: { structuredContent?: Record<string, unknown>; isError?: boolean }; error?: { message?: string } }
