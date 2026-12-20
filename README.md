@@ -9,9 +9,10 @@ Write diagrams as text in `.animark` / `.amk` files or Markdown, preview them be
 ## Features
 
 - **Live side preview** of 40 diagram types, refreshed 300 ms after you stop typing. Zoom, pan, fit-to-center, and the same Paper theme as the web Studio: **Theme** in the preview toolbar cycles *Auto* (follows your IDE's light/dark), *Paper Light* and *Paper Dark*. The last good frame stays on screen while the code is temporarily invalid or the service is unreachable.
-- **Architecture diagnostics**: syntax errors and warnings as squiggles and Problems entries. `architecture`, `c4`, `deployment`, `flowchart` and `component` diagrams are also checked for anti-patterns such as direct database access from entry points and synchronous dependency cycles.
+- **Completion and hover for semantic highlighting**: inside `{ }` the editor offers `role`, `status`, `current`, `critical`, `particles` and `style`, limited to what the diagram type draws; `status:` lists only the values that type accepts. Hovering a key explains it, says whether this diagram type supports it, and links to *Theme colours & semantic highlighting* in the docs. The diagram list, aliases, `@pin` support, status values and limits come from the service (`list_diagram_types`) and fall back to a bundled snapshot.
+- **Architecture diagnostics**: syntax errors and warnings as squiggles and Problems entries. `architecture`, `c4`, `deployment`, `flowchart` and `component` diagrams are also checked for anti-patterns such as direct database access from entry points and synchronous dependency cycles. With `animark.diagnostics.style` on, style findings from the service are shown too (hard-coded colours, shapes, routing, `particles` limit, `current` / `critical` on diagram types that do not draw them). The extension adds three warnings of its own: an invalid `status` value, more connectors with `particles: true` than the limit, and `critical` together with `status: error`.
 - **Markdown support**: a `▶ Preview in AniMark` CodeLens above every ```` ```animark ```` block in `.md` / `.mdx`.
-- **Language support**: syntax highlighting for headers, keywords, node properties, edge arrows, comments and layout hints, plus snippets (`amk-flow`, `amk-seq`, `amk-arch`, `amk-c4`, `amk-er`, `amk-tracing`, `amk-blast`, `amk-lineage`, `amk-wardley`, `amk-consensus`, `amk-chord`, `amk-sankey`).
+- **Language support**: syntax highlighting for headers, keywords, node properties, edge arrows, comments and layout hints, plus a minimal snippet for each of the 40 diagram types: `amk-<type>` (for example `amk-gantt`, `amk-kanban`), and the short forms `amk-flow`, `amk-seq`, `amk-arch` and `amk-blast`.
 - **Export** to SVG or 2x PNG. Both match the web Studio's export, including the footnote that lists the full text of collapsed edge labels. See [Export](#export).
 - **Open in Web Studio** for the animated, interactive view.
 - **Generate from your code**: right-click files or folders and choose **Generate Diagram from Selection...**.
@@ -37,6 +38,7 @@ Write diagrams as text in `.animark` / `.amk` files or Markdown, preview them be
 | `animark.apiKey` | empty | **Deprecated.** Use `Animark: Set API Key`. A value left here is moved to secret storage on startup |
 | `animark.studioUrl` | `https://www.animark.org` | Web Studio used by *Open in Web Studio* |
 | `animark.diagnostics.enabled` | `true` | Check diagrams as you type |
+| `animark.diagnostics.style` | `true` | Also ask the service for style findings (`validate_dsl` with `style: true`). Style findings are requested only on save or after 2 seconds without typing, never on every keystroke, and are cached per endpoint and diagram text, so unchanged text is not sent again. The same response also refreshes the syntax diagnostics. Endpoints that do not know the option are detected automatically |
 | `animark.outputDirectory` | empty | Where generated diagrams are saved. Empty = ask the first time you generate (suggested `diagrams/`) and remember the answer for the workspace |
 | `animark.ai.endpoint` | empty | Fallback model for AI generators (OpenAI-compatible, Ollama or Anthropic) |
 | `animark.ai.apiKey` | empty | **Deprecated.** Use `Animark: Set AI API Key` |
@@ -80,7 +82,8 @@ If you see *"Organization enforces SSO…"*, your organization requires SAML sin
 
 | What | Sent to | When |
 | --- | --- | --- |
-| Diagram text | `animark.apiUrl` | Preview, export, lint, validating a generated diagram, and automatically for open diagrams while diagnostics are enabled |
+| Diagram text | `animark.apiUrl` | Preview, export, lint, validating a generated diagram, and automatically for open diagrams while diagnostics are enabled: a syntax check 300 ms after you stop typing (reusing the preview's render when possible), and, if `animark.diagnostics.style` is on, one style check on save or after 2 seconds of quiet (not repeated for unchanged text) |
+| Nothing from your files (`list_diagram_types`) | `animark.apiUrl` | Once per endpoint, the first time a `.animark` / `.amk` file is open: fetches the diagram list and capabilities |
 | API token | `animark.apiUrl` | With each of those requests, if set (kept in secret storage, not in settings) |
 | Diagram text, compressed into the link | `animark.studioUrl` | Only when you run *Open in Web Studio* |
 | Summary of the selected source files | The editor's language model, or `animark.ai.endpoint` | Only when you run an AI generator |
@@ -118,7 +121,7 @@ npm test          # offline; rendering and validation happen in the service and 
 npm run package   # builds and writes animark-vscode-<version>.vsix
 ```
 
-The diagram list, `@pin` support (16 types) and Chaos Sim support (17 types) are generated from animark-web's `diagrams-manifest.json` into `src/catalog.generated.ts`. After the manifest changes run `npm run sync-catalog` (reads `../animark-web`, or `ANIMARK_WEB_DIR`); `npm run check-catalog` verifies it is up to date. Never edit the generated file by hand.
+Capabilities (the 40 diagram types, aliases and dialect headers, `@pin`, semantic keys, `status` values, the particle limit and the header rules) are read from the service's `list_diagram_types` and cached per `animark.apiUrl`. Offline, on an older self-hosted runner, or when the response has an unknown `schemaVersion`, the extension uses `src/capabilities.snapshot.json`. Refresh the snapshot with `npm run sync-capabilities` (reads animark-web's `origin/main` with `git archive`; it never touches that checkout; set `ANIMARK_WEB_DIR` / `ANIMARK_WEB_REF` to change the source). `npm run check-capabilities` verifies it is up to date. Never edit the snapshot by hand.
 
 Use `npm run watch` while developing. To release, update `version` and `CHANGELOG.md`, then push a matching `v<version>` tag.
 
@@ -133,6 +136,7 @@ Use `npm run watch` while developing. To release, update `version` and `CHANGELO
 - **语法高亮与代码片段**：TextMate 语法，支持 Markdown 内嵌代码块。
 - **侧边实时预览**：40 种图表类型的静态 SVG，支持缩放、平移；预览工具栏的 **Theme** 按钮在 Auto（跟随 IDE 明暗）/ Paper Light / Paper Dark 之间切换，与 Web Studio 同一套 Paper 主题。
 - **架构诊断**：语法错误与架构反模式以波浪线和「问题」面板呈现。
+- **语义键补全与悬停**：在 `{ }` 里补全 `role`、`status`、`current`、`critical`、`particles`、`style`，只列该图型支持的键；`status:` 后只列该图型合法的取值。悬停可看含义、本图型是否支持，并链接到文档站「主题配色与语义高亮」。设置 `animark.diagnostics.style`（默认开）会让校验请求带 `style: true`，显示服务端的样式检查结果。
 - **导出**：SVG 或 2 倍 PNG，与 Studio 导出一样带折叠标签的脚注，并为中文补充字体回退；画布内置文字跟随编辑器显示语言（`zh*` → 中文，其余英文，旧版 runner 自动回退）；**在 Web Studio 中打开**可查看动画与交互视图。
 - **从代码生成图表**：右键文件或文件夹。
 - **快捷键**：`Cmd+K V` / `Ctrl+K V` 打开侧边预览。

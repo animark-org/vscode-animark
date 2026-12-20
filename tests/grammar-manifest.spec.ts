@@ -1,8 +1,9 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { DIAGRAM_CATALOG as GENERATED } from "../src/catalog.generated";
-import DIAGRAM_CATALOG from "./fixtures/diagram-catalog.json";
+import { SNAPSHOT } from "../src/capabilities";
+
+const DIAGRAM_CATALOG = SNAPSHOT.types;
 
 const root = path.resolve(__dirname, "..");
 const readJson = (p: string) => JSON.parse(readFileSync(path.join(root, p), "utf8"));
@@ -56,8 +57,8 @@ describe("TextMate grammar", () => {
   });
 
   it("header rule covers every single-word alias of the generated catalog", () => {
-    for (const [id, e] of Object.entries(GENERATED)) {
-      for (const a of e.aliases.filter((x) => !/\s/.test(x))) expect(header.test(a), `${id}:${a}`).toBe(true);
+    for (const e of SNAPSHOT.types) {
+      for (const a of e.aliases.filter((x) => !/\s/.test(x))) expect(header.test(a), `${e.id}:${a}`).toBe(true);
     }
   });
 

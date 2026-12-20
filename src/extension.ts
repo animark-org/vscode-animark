@@ -6,7 +6,7 @@ import { generateFromSelection } from "./generators/command";
 import { registerHover } from "./hover";
 import { PreviewManager } from "./preview";
 import { createKeyStore, migrateLegacyKeys, registerKeyCommands } from "./key-commands";
-import { createClient } from "./service";
+import { createClient, registerCapabilities } from "./service";
 
 export async function activate(context: vscode.ExtensionContext): Promise<void> {
   // 密钥先于任何请求加载进缓存; 迁移不阻塞激活
@@ -15,12 +15,15 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   const client = createClient(keys);
   // 预览先于诊断注册: 同一次编辑里预览的渲染请求先发出, 诊断可复用它的校验结论
   const preview = new PreviewManager(context, client, keys.onDidChange.bind(keys));
+  const capabilities = registerCapabilities(client, keys.onDidChange.bind(keys));
+  const onDataChanged = (fn: () => void) => vscode.Disposable.from(keys.onDidChange(fn), capabilities.onDidChange(fn));
   context.subscriptions.push(
     preview,
+    capabilities,
     registerCodeLens(),
     registerCompletion(),
     registerHover(),
-    registerDiagnostics(client, keys.onDidChange.bind(keys)),
+    registerDiagnostics(client, onDataChanged),
     registerKeyCommands(keys),
     vscode.commands.registerCommand("animark.openPreviewSide", () => preview.openForActiveEditor()),
     vscode.commands.registerCommand("animark.previewBlock", (uri: vscode.Uri, blockIndex: number) => preview.openBlock(uri, blockIndex)),

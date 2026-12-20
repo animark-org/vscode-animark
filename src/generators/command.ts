@@ -1,6 +1,7 @@
 // VS Code 胶水层: 右键命令 → 扫描 → QuickPick (推荐置顶) → 生成 → 落盘 → 打开并预览。
 import * as vscode from "vscode";
 import type { AnimarkClient } from "../api/client";
+import { currentCapabilities } from "../capabilities";
 import { promises as fsp } from "node:fs";
 import path from "node:path";
 import { fingerprint, scanPaths } from "./asset-scanner";
@@ -108,10 +109,10 @@ export async function generateFromSelection(client: AnimarkClient, keys: KeyStor
     const out = await vscode.window.withProgress({ location: vscode.ProgressLocation.Notification, title: `AniMark: generating ${pick.label}…` }, () =>
       runGenerator(pick.gid!, input, {
         validate: async (dsl) => {
-          const v = await client.validate(dsl);
+          const v = await client.validate(dsl, { style: vscode.workspace.getConfiguration("animark").get<boolean>("diagnostics.style", true) });
           return { errors: v.errors, warnings: v.warnings ?? [] };
         },
-        skeleton: async (id) => (await client.listTypes()).find((t) => t.id.toLowerCase() === id)?.skeleton ?? "",
+        skeleton: async (id) => currentCapabilities().byId.get(id)?.skeleton ?? "",
         llm: { hostComplete, config: { endpoint: cfg.get<string>("ai.endpoint"), apiKey: keys.get("ai"), model: cfg.get<string>("ai.model") } },
       }),
     );

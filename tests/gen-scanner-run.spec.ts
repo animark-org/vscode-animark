@@ -7,9 +7,11 @@ import { rankGenerators } from "../src/generators/recommend";
 import { GENERATORS } from "../src/generators/registry";
 import { GENERATOR_IDS } from "../src/generators/types";
 import { runGenerator, targetNameOf, uniqueDiagramPath, withHeader } from "../src/generators/run";
-import DIAGRAM_CATALOG from "./fixtures/diagram-catalog.json";
+import { SNAPSHOT } from "../src/capabilities";
 
 afterAll(cleanupFixtures);
+
+const DIAGRAM_CATALOG = SNAPSHOT.types;
 
 describe("asset scanner", () => {
   it("ignores build/artifact directories", async () => {

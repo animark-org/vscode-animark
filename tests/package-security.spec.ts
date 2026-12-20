@@ -63,8 +63,8 @@ describe("v0.2.0 package", () => {
     expect(manifest.icon).toBe("media/icon.png");
     expect(manifest.categories).toContain("Programming Languages");
     expect(manifest.homepage).toBe("https://www.animark.org");
-    expect(manifest.scripts["sync-catalog"]).toBeDefined();
-    expect(manifest.scripts["check-catalog"]).toBeDefined();
+    expect(manifest.scripts["sync-capabilities"]).toBeDefined();
+    expect(manifest.scripts["check-capabilities"]).toBeDefined();
     expect(read("CHANGELOG.md")).toMatch(/^## 0\.2\.0$/m);
   });
 

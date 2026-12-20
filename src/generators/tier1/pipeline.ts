@@ -2,6 +2,7 @@
 import { parse } from "yaml";
 import type { GeneratorInput, OfflineResult } from "../types";
 import { GeneratorError } from "../types";
+import { selectMainPath, PARTICLES } from "../main-path";
 import { IdAllocator, label } from "../dsl-util";
 
 type Obj = Record<string, unknown>;
@@ -50,7 +51,7 @@ function gitlabJobs(content: string): Job[] {
 export function generatePipeline(input: GeneratorInput): OfflineResult {
   const ids = new IdAllocator();
   const lines = ["pipeline", `title ${label(input.targetName)} CI/CD 流水线`, ""];
-  const edges: string[] = [];
+  const edges: Array<{ text: string; weight: number }> = [];
   let count = 0;
   const notes: string[] = [];
   for (const f of input.scan.files) {
@@ -71,14 +72,30 @@ export function generatePipeline(input: GeneratorInput): OfflineResult {
       layer.set(k, d);
       return d;
     };
+    // 最长依赖链 (关键路径) 上的连线最重要; 其余按目标 job 的深度
+    const succ = new Map<string, string[]>();
+    for (const j of jobs) for (const n of j.needs) if (byKey.has(n)) succ.set(n, [...(succ.get(n) ?? []), j.key]);
+    const heights = new Map<string, number>();
+    const height = (k: string, stack: Set<string>): number => {
+      if (heights.has(k)) return heights.get(k)!;
+      if (stack.has(k)) return 1;
+      stack.add(k);
+      const h = 1 + Math.max(0, ...(succ.get(k) ?? []).map((x) => height(x, stack)));
+      stack.delete(k);
+      heights.set(k, h);
+      return h;
+    };
+    const longest = Math.max(...jobs.map((j) => depth(j.key, new Set())));
+    const onLongest = (k: string): boolean => depth(k, new Set()) + height(k, new Set()) - 1 === longest;
     const multi = input.scan.files.filter((x) => x.kind === "ci").length > 1;
     for (const j of jobs) {
       count++;
       const id = ids.get(`${ns}:${j.key}`, multi ? `${ns}_${j.key}` : j.key);
       lines.push(`node ${id} : ${label(multi ? `${ns} / ${j.name}` : j.name)} { layer: ${depth(j.key, new Set())}${j.stage ? "" : ""} }`);
     }
-    for (const j of jobs) for (const n of j.needs) if (byKey.has(n)) edges.push(`${ids.get(`${ns}:${n}`)} -> ${ids.get(`${ns}:${j.key}`)}${gl ? "" : " : needs"} { particles: true }`);
+    for (const j of jobs) for (const n of j.needs) if (byKey.has(n)) edges.push({ text: `${ids.get(`${ns}:${n}`)} -> ${ids.get(`${ns}:${j.key}`)}${gl ? "" : " : needs"}`, weight: depth(j.key, new Set()) + (onLongest(n) && onLongest(j.key) ? 1000 : 0) });
   }
   if (count === 0) throw new GeneratorError("No GitHub Actions workflow or .gitlab-ci.yml jobs found in the selection.");
-  return { dsl: [...lines, "", ...edges].join("\n") + "\n", notes };
+  const main = selectMainPath(edges, (e) => e.weight);
+  return { dsl: [...lines, "", ...edges.map((e) => e.text + (main.has(e) ? PARTICLES : ""))].join("\n") + "\n", notes };
 }

@@ -3,6 +3,7 @@ import { parse, parseAllDocuments } from "yaml";
 import type { GeneratorInput, OfflineResult } from "../types";
 import { GeneratorError } from "../types";
 import { IdAllocator, label } from "../dsl-util";
+import { selectMainPath, PARTICLES } from "../main-path";
 
 type Obj = Record<string, unknown>;
 const isObj = (v: unknown): v is Obj => typeof v === "object" && v !== null && !Array.isArray(v);
@@ -110,15 +111,23 @@ export function generateDeployment(input: GeneratorInput): OfflineResult {
   }
   for (const ing of ingress) lines.push(`node ${ids.get(`ing:${ing.host}`, `ingress_${ing.host}`)} : Ingress ${label(ing.host, 30)} { shape: pill }`);
   lines.push("");
+  // 入口连线才是主路径 (用户进入系统的那一跳); 数量受 particles 上限约束, 路由越多的入口越重要
+  const entries: Array<{ at: number; weight: number }> = [];
   for (const ing of ingress) {
     const iid = ids.get(`ing:${ing.host}`);
-    lines.push(`user -> ${iid} : HTTPS { particles: true }`);
+    entries.push({ at: lines.length, weight: 1 + ing.svcs.length });
+    lines.push(`user -> ${iid} : HTTPS`);
     for (const b of ing.svcs) {
       const target = all.find((s) => s.id === `svc:${b}`) ?? all.find((s) => s.id === b);
       if (target) lines.push(`${iid} -> ${ids.get(target.id)} : route`);
     }
   }
-  for (const p of published) if (ingress.length === 0) lines.push(`user -> ${ids.get(p.id)} : ${label(p.ports.find((x) => /^\d+:\d+/.test(x)) ?? "", 16)} { particles: true }`);
+  for (const p of published) {
+    if (ingress.length > 0) continue;
+    entries.push({ at: lines.length, weight: 1 + p.deps.length });
+    lines.push(`user -> ${ids.get(p.id)} : ${label(p.ports.find((x) => /^\d+:\d+/.test(x)) ?? "", 16)}`);
+  }
+  for (const e of selectMainPath(entries, (x) => x.weight)) lines[e.at] += PARTICLES;
   const seen = new Set<string>();
   for (const l of links) {
     if (!known.has(l.from) || !known.has(l.to) || l.from === l.to) continue;

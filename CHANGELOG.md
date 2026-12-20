@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+### Added
+
+- Completion inside `{ }`: `role`, `status`, `current`, `critical`, `particles` and `style`, limited to what the diagram type draws (on nodes or on connectors). `status:` lists only the values that diagram type accepts (for example `fatal | degraded | healthy | tripped` for `blastradius`).
+- Hovering `current`, `critical`, `particles`, `status`, `role` or `style` explains the key, says whether this diagram type supports it, and links to *Theme colours & semantic highlighting*. `particles` states the connector limit and that only connectors that carry it flow when the diagram plays.
+- Setting `animark.diagnostics.style` (default on): validation requests carry `style: true` (only on save or after 2 seconds without typing; the result is cached per endpoint and text and also refreshes the syntax diagnostics), so the service's style findings (colours, shapes, routing, `particles` limit, unsupported `current` / `critical`) appear in the editor with their severity and fix. An endpoint that rejects the parameter is detected and asked again without it.
+- Three warnings from the extension itself, shown when the service does not report them: invalid `status` value for the diagram type, more `particles: true` connectors than the limit, and `critical` together with `status: error`.
+- A minimal snippet for each of the 40 diagram types (`amk-<type>`); every snippet uses only the semantic spelling.
+- `src/capabilities.ts`: the diagram list, aliases, `@pin` support, semantic keys, `status` values, limits and header rules come from the service's `list_diagram_types` (cached per `animark.apiUrl`) and fall back to the bundled `src/capabilities.snapshot.json`, which `npm run sync-capabilities` regenerates from animark-web. These replace `src/catalog.generated.ts` and `npm run sync-catalog` / `check-catalog`.
+- The first time a `.animark` file is open the extension makes one `list_diagram_types` request to `animark.apiUrl` (no diagram text).
+
 ### Security
 
 - API keys are stored in VS Code's secret storage instead of `settings.json`. New commands: **Set API Key**, **Set AI API Key**, **Clear API Keys**.
@@ -20,6 +30,9 @@
 ### Fixed
 
 - Exported SVG and PNG use a Chinese font fallback list (and `xml:lang="zh-CN"` for Chinese-only diagrams), so Chinese labels no longer depend on whichever font the viewer picks. Footnotes written by the service for collapsed edge labels are preserved in both formats.
+- Diagram header recognition now matches the service: dialect headers (`c4-model`, `stateDiagram-v2`, `flowchart-elk`, `ishikawa-beta`, `orgchart`, …), a trailing colon (`flowchart:`), `'` comments and a leading `---` frontmatter block no longer hide the header, so hover, completion and the `@pin` warning work for those files. The syntax highlighter recognises the same headers.
+- AI generators teach one semantic vocabulary (`role`, `status`, `current`, `critical`, `particles`) instead of separate old and new spellings, matching the web AI prompt: no version line, diamonds only for decisions, `current` at most once and only when asked for, `critical` never together with `status: error`, `particles` on the main path only and within the limit. Prompts use the service's own skeleton for the diagram type.
+- Generated diagrams: circular dependencies in `package` diagrams are marked `critical: true` instead of a hard-coded colour; `timeline` writes `current` / `critical` instead of `isActive` / `isCrit`; `pipeline`, `deployment`, `chord` and `sankey` mark the most important connectors with `particles`, never more than the limit.
 
 ## 0.2.0
 

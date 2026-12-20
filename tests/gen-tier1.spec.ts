@@ -94,7 +94,8 @@ describe("package / chord (import graph)", () => {
   it("package: nests directories and flags the circular dependency", async () => {
     const out = generatePackage(await inputFor(files));
     expect(out.dsl).toMatch(/cycle/);
-    expect(out.dsl).toMatch(/stroke: red500/);
+    expect(out.dsl).toMatch(/cycle \d+ imports \{ style: dashed, critical: true \}/);
+    expect(out.dsl).not.toMatch(/stroke|red500|weight:/);
     expect(out.notes?.[0]).toMatch(/circular/);
     await expectValid(out.dsl);
   });

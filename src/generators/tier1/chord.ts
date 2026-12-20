@@ -3,6 +3,7 @@ import type { GeneratorInput, OfflineResult } from "../types";
 import { GeneratorError } from "../types";
 import { IdAllocator, findCycles, label } from "../dsl-util";
 import { buildImportEdges } from "../import-graph";
+import { selectMainPath, PARTICLES } from "../main-path";
 
 const MAX_MODULES = 16;
 
@@ -43,9 +44,8 @@ export function generateChord(input: GeneratorInput): OfflineResult {
   const ids = new IdAllocator();
   const lines = ["chord", `title ${label(input.targetName)} 模块耦合`];
   for (const m of mods) lines.push(`node ${ids.get(m)} [${label(m, 24)}]${hot.has(m) ? " { critical: true }" : ""}`);
-  for (const [k, w] of [...weight].sort()) {
-    const [a, b] = k.split("\u0000");
-    if (keep.has(a) && keep.has(b)) lines.push(`${ids.get(a)} -> ${ids.get(b)}: ${w}${w >= 3 ? " { particles: true }" : ""}`);
-  }
+  const shown = [...weight].sort().map(([k, w]) => ({ a: k.split("\u0000")[0], b: k.split("\u0000")[1], w })).filter((e) => keep.has(e.a) && keep.has(e.b));
+  const main = selectMainPath(shown, (e) => (e.w >= 3 ? e.w : 0));
+  for (const e of shown) lines.push(`${ids.get(e.a)} -> ${ids.get(e.b)}: ${e.w}${main.has(e) ? PARTICLES : ""}`);
   return { dsl: lines.join("\n") + "\n", notes: hot.size ? [`${hot.size} modules are in bidirectional / cyclic coupling (marked critical).`] : [] };
 }
