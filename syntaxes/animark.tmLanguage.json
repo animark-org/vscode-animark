@@ -61,7 +61,7 @@
     },
     "header": {
       "name": "meta.header.animark",
-      "match": "(?i)^\\s*(?:(animark)\\s+)?(architecture\\-beta|capability\\-map|traceWaterfall|eventstorming|capabilitymap|quadrantChart|architecture|workflowMesh|chordDiagram|requirement|sankey\\-beta|dataLineage|blastRadius|dependency|deployment|parametric|contextmap|wardleyMap|flowchart|component|consensus|faultTree|sequence|pipeline|decision|swimlane|fishbone|gitGraph|timeline|quadrant|journey|usecase|package|mindmap|wardley|lineage|tracing|kanban|sankey|state|class|gantt|block|chord|tree|wbs|org|ibd|er|c4)(?:\\s+(LR|RL|TB|TD|BT))?\\s*$",
+      "match": "(?i)^\\s*(?:(animark)\\s+)?(requirementDiagram|architecture\\-beta|sequenceDiagram|capability\\-map|event\\-storming|traceWaterfall|capabilitymap|eventstorming|quadrantChart|architecture|chordDiagram|classDiagram|stateDiagram|workflowMesh|blastRadius|context\\-map|dataLineage|requirement|sankey\\-beta|block\\-beta|contextmap|dependency|deployment|parametric|wardleyMap|component|consensus|erDiagram|faultTree|flowchart|decision|fishbone|gitGraph|pipeline|quadrant|sequence|swimlane|timeline|c4model|journey|lineage|mindmap|package|tracing|usecase|wardley|kanban|sankey|block|chord|class|gantt|graph|state|tree|ibd|org|wbs|c4|er)(?:\\s+(LR|RL|TB|TD|BT))?\\s*$",
       "captures": {
         "1": {
           "name": "keyword.other.animark"

@@ -94,6 +94,8 @@ npm test          # offline; rendering and validation happen in the service and 
 npm run package   # builds and writes animark-vscode-<version>.vsix
 ```
 
+The diagram list, `@pin` support (16 types) and Chaos Sim support (17 types) are generated from animark-web's `diagrams-manifest.json` into `src/catalog.generated.ts`. After the manifest changes run `npm run sync-catalog` (reads `../animark-web`, or `ANIMARK_WEB_DIR`); `npm run check-catalog` verifies it is up to date. Never edit the generated file by hand.
+
 Use `npm run watch` while developing. To release, update `version` and `CHANGELOG.md`, then push a matching `v<version>` tag.
 
 ## License

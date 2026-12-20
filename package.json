@@ -219,7 +219,9 @@
     "vscode:prepublish": "npm run build",
     "package": "vsce package",
     "publish:vscode": "vsce publish",
-    "publish:ovsx": "ovsx publish"
+    "publish:ovsx": "ovsx publish",
+    "sync-catalog": "node scripts/sync-catalog.mjs",
+    "check-catalog": "node scripts/sync-catalog.mjs --check"
   },
   "galleryBanner": {
     "color": "#0f172a",

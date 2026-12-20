@@ -1,31 +1,16 @@
-// 图型清单与 `@pin` 能力表 (纯数据 + 纯函数, 不依赖 vscode)。
-// 与 animark-web 的 IPlugin.pinMode === '2d' 保持一致 (16 种); 新增图型时同步 tests/fixtures/diagram-catalog.json。
+// 图型清单与 `@pin` 能力表: 数据全部来自 catalog.generated.ts (animark-web 的 diagrams-manifest.json), 本文件只放纯函数, 不依赖 vscode。
+import { CHAOS_SUPPORTED_TYPES, DIAGRAM_CATALOG, DIAGRAM_TYPES, PIN_CURVED_TYPES, PIN_ORTHOGONAL_TYPES, PIN_SUPPORTED_TYPES, type DiagramType } from "./catalog.generated";
 
-export const DIAGRAM_IDS = [
-  "flowchart", "sequence", "state", "pipeline", "journey", "decision", "swimlane", "kanban", "dependency", "class",
-  "er", "deployment", "component", "usecase", "package", "mindmap", "wbs", "org", "tree", "fishbone",
-  "gantt", "requirement", "block", "ibd", "parametric", "contextmap", "eventstorming", "c4", "capabilitymap", "gitgraph",
-  "architecture", "timeline", "sankey", "quadrant", "wardley", "lineage", "consensus", "blastradius", "chord", "tracing",
-] as const;
+export { CHAOS_SUPPORTED_TYPES, DIAGRAM_CATALOG, DIAGRAM_TYPES, PIN_CURVED_TYPES, PIN_ORTHOGONAL_TYPES, PIN_SUPPORTED_TYPES };
+export type { DiagramType };
 
-/** 支持 2D `@pin` 的图型: 曲线路由 5 种 + 正交路由 11 种 */
-export const PIN_CURVED = ["c4", "contextmap", "eventstorming", "dependency", "tree"] as const;
-export const PIN_ORTHOGONAL = ["flowchart", "architecture", "class", "er", "blastradius", "state", "deployment", "block", "ibd", "package", "org"] as const;
-export const PIN_DIAGRAMS: ReadonlySet<string> = new Set<string>([...PIN_CURVED, ...PIN_ORTHOGONAL]);
+const PIN_SET: ReadonlySet<string> = new Set<string>(PIN_SUPPORTED_TYPES);
+const KNOWN: ReadonlySet<string> = new Set<string>(DIAGRAM_TYPES);
 
-/** 文法接受的图头别名 (小写) → 规范 id */
-const ALIASES: Record<string, string> = {
-  "architecture-beta": "architecture",
-  "capability-map": "capabilitymap",
-  "sankey-beta": "sankey",
-  quadrantchart: "quadrant",
-  wardleymap: "wardley",
-  datalineage: "lineage",
-  workflowmesh: "consensus",
-  chorddiagram: "chord",
-  tracewaterfall: "tracing",
-};
-const KNOWN: ReadonlySet<string> = new Set(DIAGRAM_IDS);
+/** 图头写法 (小写, 单词) → 规范 id; 清单里 "animark gantt" 这类多词别名由 `animark ` 前缀处理, 不进表 */
+const ALIASES: ReadonlyMap<string, DiagramType> = new Map(
+  DIAGRAM_TYPES.flatMap((id) => DIAGRAM_CATALOG[id].aliases.filter((a) => !/\s/.test(a)).map((a) => [a.toLowerCase(), id] as const)),
+);
 
 export const ROUTING_VALUES = ["orthogonal", "curved", "straight"] as const;
 
@@ -40,17 +25,17 @@ export function headerIndex(lines: readonly string[]): number {
 }
 
 /** 从图头解析规范图型 id; 无法识别返回 undefined */
-export function diagramIdOf(lines: readonly string[]): string | undefined {
+export function diagramIdOf(lines: readonly string[]): DiagramType | undefined {
   const i = headerIndex(lines);
   if (i < 0) return undefined;
   const words = lines[i].trim().toLowerCase().split(/\s+/);
   const w = words[0] === "animark" ? words[1] : words[0];
   if (!w) return undefined;
-  const id = ALIASES[w] ?? w;
-  return KNOWN.has(id) ? id : undefined;
+  const id = ALIASES.get(w) ?? w;
+  return KNOWN.has(id) ? (id as DiagramType) : undefined;
 }
 
-export const supportsPin = (id: string | undefined): boolean => id !== undefined && PIN_DIAGRAMS.has(id);
+export const supportsPin = (id: string | undefined): boolean => id !== undefined && PIN_SET.has(id);
 
 const PIN_LINE = /^[ \t]*@pin(?![\w-])/;
 
@@ -62,54 +47,13 @@ export function unsupportedPinLines(lines: readonly string[]): { id: string; lin
   return hit.length ? { id, lines: hit } : undefined;
 }
 
-/** 图型一句话说明 (悬停图头时显示) */
-export const DIAGRAM_DOCS: Record<(typeof DIAGRAM_IDS)[number], string> = {
-  flowchart: "Generic process or algorithm branching. Use only when no more specific type fits.",
-  sequence: "Request / response interaction between actors in time order.",
-  state: "State machines and lifecycle transitions.",
-  pipeline: "CI/CD or build stages and gates.",
-  journey: "User journey with satisfaction scoring.",
-  decision: "Decision tree / rule evaluation.",
-  swimlane: "Cross-team or cross-role process with handoffs.",
-  kanban: "Work-in-progress board with columns and cards.",
-  dependency: "Package / service dependency graph; impact of upgrading a library.",
-  class: "OO class structure, inheritance and composition.",
-  er: "Database schema: tables and foreign keys.",
-  deployment: "Nodes, containers and artifacts deployed on infrastructure.",
-  component: "Components, interfaces and ports of one system.",
-  usecase: "Actors and use cases within a system boundary.",
-  package: "Package / namespace / module nesting.",
-  mindmap: "Brainstorm or concept hierarchy radiating from one root.",
-  wbs: "Work breakdown structure for project scope.",
-  org: "Organization chart / reporting lines.",
-  tree: "File / directory or generic hierarchical tree.",
-  fishbone: "Fishbone root-cause analysis by cause category.",
-  gantt: "Schedule with tasks, durations and dependencies.",
-  requirement: "SysML-style requirements and trace links.",
-  block: "Block diagram of subsystems and connections.",
-  ibd: "SysML internal block diagram with ports and flows.",
-  parametric: "SysML parametric constraints and equations.",
-  contextmap: "DDD context map: bounded contexts and relationship patterns.",
-  eventstorming: "Event storming: events, commands, aggregates and policies.",
-  c4: "C4 model: system context / container / component views.",
-  capabilitymap: "Business capability map by domain and maturity.",
-  gitgraph: "Branching, merge and release history.",
-  architecture: "Cloud-native topology: regions, multi-AZ, VPC, services and databases.",
-  timeline: "Chronological milestones, incident or release history.",
-  sankey: "Quantified flow between stages (traffic, cost, conversion).",
-  quadrant: "2x2 prioritisation (value vs effort, risk vs impact).",
-  wardley: "Strategic evolution of components along the value chain (genesis → commodity).",
-  lineage: "ETL / Kafka / Flink / lakehouse data flow and downstream impact.",
-  consensus: "Raft / Paxos leader election, quorum, 2PC / Saga / workflow mesh.",
-  blastradius: "Single points of failure, outage cascades, circuit-breaker isolation.",
-  chord: "Module coupling and circular-dependency detection between packages.",
-  tracing: "Microservice call latency / RPC timeout root cause (OTel / Jaeger spans).",
-};
+/** 悬停图头时显示: 分类 + 清单里的 aiSummary (与主站同源) */
+export const diagramDoc = (id: DiagramType): string => `**${id}** · ${DIAGRAM_CATALOG[id].category}\n\n${DIAGRAM_CATALOG[id].aiSummary}`;
 
 /** 悬停 `@pin` 行的说明 */
 export function pinDoc(id: string | undefined): string {
   const support = id === undefined ? "Support depends on the diagram type."
-    : supportsPin(id) ? `\`${id}\` supports 2D pinning (${(PIN_CURVED as readonly string[]).includes(id) ? "curved" : "orthogonal"} edge routing is kept).`
+    : supportsPin(id) ? `\`${id}\` supports 2D pinning (${(PIN_CURVED_TYPES as readonly string[]).includes(id) ? "curved" : "orthogonal"} edge routing is kept).`
     : `\`${id}\` does not support 2D pinning: this line has no effect.`;
   return [
     "**`@pin <nodeId> (<x>, <y>)`** — fix a node's centre in layout coordinates; the rest of the diagram lays out around it.",
@@ -120,7 +64,7 @@ export function pinDoc(id: string | undefined): string {
     "",
     support,
     "",
-    `2D pinning: ${[...PIN_DIAGRAMS].join(", ")}.`,
+    `2D pinning: ${PIN_SUPPORTED_TYPES.join(", ")}.`,
   ].join("\n");
 }
 
