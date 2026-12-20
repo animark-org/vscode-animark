@@ -4,10 +4,10 @@ import { cleanupFixtures, expectValid, headlessValidate, inputFor } from "./gen-
 import { generateTraceOffline, parseTraceJson } from "../src/generators/tier2/trace-json";
 import { MAX_CONTEXT_CHARS, summarizeContext } from "../src/generators/tier2/context-summarizer";
 import { completeViaEndpoint, NoModelAvailableError, resolveEndpoint, selectChannel } from "../src/generators/tier2/llm-adapter";
-import { AI_SPECS, buildPrompt, extractDsl, normalizeSkeleton } from "../src/generators/tier2/prompts";
+import { AI_SPECS, buildPrompt, extractDsl, normalizeSkeleton, parseCannotFulfil } from "../src/generators/tier2/prompts";
 import { generateWithLlm } from "../src/generators/tier2/ai-generator";
 import { runGenerator } from "../src/generators/run";
-import type { GeneratorId } from "../src/generators/types";
+import { CannotGenerateError, type GeneratorId } from "../src/generators/types";
 
 afterAll(cleanupFixtures);
 
@@ -173,7 +173,8 @@ describe("prompts", () => {
     const old = "timeline\nversion 3.0.0\nsection a\n    2025 : x { isCrit: true }\n    2026 : y { isActive: true }";
     const p = buildPrompt(AI_SPECS.flowchart, "", "d", old);
     expect(p).toContain("2025 : x { critical: true }");
-    expect(p).toContain("2026 : y { current: true }");
+    expect(p).toContain("2026 : y");
+    expect(/```\n([\s\S]*?)```/.exec(p)![1]).not.toContain("current"); // current is only for what the user asks for; a generator never writes it
     expect(p).not.toMatch(/^version 3/m);
     expect(normalizeSkeleton(old)).not.toMatch(/isCrit|isActive|version/);
   });
@@ -249,5 +250,67 @@ describe("AI generation, validation and self-repair", () => {
     expect(err).toBeInstanceOf(NoModelAvailableError);
     expect(err.prompt).toMatch(/OFFICIAL SYNTAX SKELETON/);
     expect(err.prompt).toMatch(/CODE CONTEXT/);
+  });
+});
+
+describe("prompt examples follow the semantic rules (animark-web batch 13b)", () => {
+  const ids: GeneratorId[] = ["tracing", "sequence", "flowchart", "decision", "state", "c4", "component", "contextmap", "lineage", "blastradius"];
+  const bad = (text: string): string[] => {
+    const out: string[] = [];
+    if (/^\s*version\b/im.test(text)) out.push("version line");
+    if (/\bisActive\b|\bisCrit\b/.test(text)) out.push("isActive/isCrit");
+    if (/#[0-9a-f]{3,8}\b|\b(fill|stroke|color|weight)\s*:/i.test(text)) out.push("colour");
+    if (/\{[^{}]*critical:\s*true[^{}]*status:\s*error|\{[^{}]*status:\s*error[^{}]*critical:\s*true/.test(text)) out.push("critical + error");
+    if ((text.match(/\bcurrent:\s*true/g) ?? []).length > 0) out.push("current in an example");
+    return out;
+  };
+  it("every skeleton, once normalised, is clean for all diagram types", () => {
+    for (const t of DIAGRAM_CATALOG) expect(bad(normalizeSkeleton(t.skeleton)), t.id).toEqual([]);
+  });
+  it("the normaliser strips colours, critical-over-error and current, and keeps the rest", () => {
+    const n = normalizeSkeleton("flowchart\nversion 3\nnode a : A { fill: #ff0000, shape: pill, current: true }\nnode b : B { critical: true, status: error }\nnode c : C { role: service }");
+    expect(n).toBe("flowchart\nnode a : A { shape: pill }\nnode b : B { status: error }\nnode c : C { role: service }");
+  });
+  it("the example inside every full prompt is clean, and no task asks for current", () => {
+    for (const id of ids) {
+      const p = buildPrompt(AI_SPECS[id], "CTX", "demo", DIAGRAM_CATALOG.find((e) => e.id === id)!.skeleton);
+      const example = /```\n([\s\S]*?)```/.exec(p)?.[1] ?? "";
+      expect(bad(example), id).toEqual([]);
+      expect(AI_SPECS[id].task, id).not.toMatch(/current: true/);
+    }
+  });
+  it("tells the model to follow the code's language, not to fake unsupported marks, and how to decline", () => {
+    const p = buildPrompt(AI_SPECS.sequence, "", "d");
+    expect(p).toContain("follow the language of the code context");
+    expect(p).toContain("do not fake it with another construct");
+    expect(p).toContain("fenced code block tagged `animark-unchanged`");
+  });
+});
+
+describe("cannot generate", () => {
+  const reply = "Sequence diagrams cannot show this.\n```animark-unchanged\n{\"reason\": \"Nothing to draw as a sequence.\", \"suggestions\": [\"Draw a flowchart\", \"Draw a component view\"]}\n```";
+  it("parses the decline block, and ignores it when a diagram block is present", () => {
+    expect(parseCannotFulfil(reply)).toEqual({ reason: "Nothing to draw as a sequence.", suggestions: ["Draw a flowchart", "Draw a component view"] });
+    expect(parseCannotFulfil(reply + "\n```animark\nflowchart\n```")).toBeUndefined();
+    expect(parseCannotFulfil("```animark-unchanged\nnot json\n```")?.suggestions).toEqual([]);
+    expect(parseCannotFulfil("```animark\nflowchart\n```")).toBeUndefined();
+  });
+  it("returns 无法生成 instead of forcing a diagram, and never validates or repairs", async () => {
+    const input = await inputFor({ "a.ts": "export const a = 1;" });
+    const complete = vi.fn(async () => reply);
+    const validate = vi.fn(async () => ({ errors: [], warnings: [] }));
+    const err = await generateWithLlm("sequence", input, { hostComplete: async () => complete, config: {} }, validate).catch((e) => e);
+    expect(err).toBeInstanceOf(CannotGenerateError);
+    expect(err.message).toMatch(/^无法生成/);
+    expect(err.message).toContain("Nothing to draw as a sequence.");
+    expect(complete).toHaveBeenCalledTimes(1);
+    expect(validate).not.toHaveBeenCalled();
+  });
+  it("also declines when the repair answer declines, and runGenerator writes nothing", async () => {
+    const input = await inputFor({ "a.ts": "export const a = 1;" });
+    const complete = vi.fn(async () => (complete.mock.calls.length === 1 ? "```animark\nflowchart\n```" : reply));
+    const validate = async (d: string) => ({ errors: d.trim() === "flowchart" ? [{ message: "Empty diagram" }] : [], warnings: [] });
+    await expect(runGenerator("flowchart", input, { validate, llm: { hostComplete: async () => complete, config: {} } })).rejects.toBeInstanceOf(CannotGenerateError);
+    expect(complete).toHaveBeenCalledTimes(2);
   });
 });

@@ -83,3 +83,11 @@ export class GeneratorError extends Error {
     this.name = "GeneratorError";
   }
 }
+
+/** 模型回答「做不到」(animark-unchanged): 不输出勉强凑出来的图, 把原因如实告诉用户 */
+export class CannotGenerateError extends GeneratorError {
+  constructor(readonly reason: string, readonly suggestions: string[] = []) {
+    super(`无法生成 (Cannot generate): ${reason}${suggestions.length ? ` — ${suggestions.join(" / ")}` : ""}`);
+    this.name = "CannotGenerateError";
+  }
+}
