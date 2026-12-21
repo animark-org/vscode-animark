@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- 品牌写法统一为 Animark (brand spelling unified to Animark; no remaining `AniMark` in tracked text, see `docs/brand-animark.md`).
+
 ## 0.3.1
 
 ### Changed
