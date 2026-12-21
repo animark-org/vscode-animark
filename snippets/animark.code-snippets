@@ -1,7 +1,7 @@
 {
   "amk-tracing": {
     "prefix": "amk-tracing",
-    "description": "AniMark Distributed tracing waterfall",
+    "description": "Animark Distributed tracing waterfall",
     "body": [
       "tracing",
       "title ${1:Order query trace}",
@@ -14,7 +14,7 @@
   },
   "amk-blast": {
     "prefix": "amk-blast",
-    "description": "AniMark Blast radius / fault tree",
+    "description": "Animark Blast radius / fault tree",
     "body": [
       "blastRadius",
       "title ${1:Blast radius}",
@@ -33,7 +33,7 @@
   },
   "amk-lineage": {
     "prefix": "amk-lineage",
-    "description": "AniMark Data lineage",
+    "description": "Animark Data lineage",
     "body": [
       "lineage",
       "title ${1:Data lineage}",
@@ -52,7 +52,7 @@
   },
   "amk-arch": {
     "prefix": "amk-arch",
-    "description": "AniMark Cloud architecture",
+    "description": "Animark Cloud architecture",
     "body": [
       "architecture",
       "title ${1:Cloud architecture}",
@@ -69,7 +69,7 @@
   },
   "amk-wardley": {
     "prefix": "amk-wardley",
-    "description": "AniMark Wardley map",
+    "description": "Animark Wardley map",
     "body": [
       "wardley",
       "title ${1:Strategy map}",
@@ -86,7 +86,7 @@
   },
   "amk-consensus": {
     "prefix": "amk-consensus",
-    "description": "AniMark Consensus / workflow mesh",
+    "description": "Animark Consensus / workflow mesh",
     "body": [
       "consensus",
       "title ${1:Majority log replication}",
@@ -105,7 +105,7 @@
   },
   "amk-chord": {
     "prefix": "amk-chord",
-    "description": "AniMark Chord coupling diagram",
+    "description": "Animark Chord coupling diagram",
     "body": [
       "chord",
       "title ${1:Service coupling}",
@@ -120,7 +120,7 @@
   },
   "amk-sankey": {
     "prefix": "amk-sankey",
-    "description": "AniMark Sankey flow",
+    "description": "Animark Sankey flow",
     "body": [
       "sankey",
       "title ${1:Traffic split}",
@@ -133,7 +133,7 @@
   },
   "amk-flow": {
     "prefix": "amk-flow",
-    "description": "AniMark Flowchart",
+    "description": "Animark Flowchart",
     "body": [
       "flowchart",
       "node start : ${1:Start} { shape: pill }",
@@ -147,7 +147,7 @@
   },
   "amk-seq": {
     "prefix": "amk-seq",
-    "description": "AniMark Sequence diagram",
+    "description": "Animark Sequence diagram",
     "body": [
       "sequence",
       "actor user : ${1:User}",
@@ -159,7 +159,7 @@
   },
   "amk-er": {
     "prefix": "amk-er",
-    "description": "AniMark ER diagram",
+    "description": "Animark ER diagram",
     "body": [
       "er",
       "entity USER {",
@@ -176,7 +176,7 @@
   },
   "amk-c4": {
     "prefix": "amk-c4",
-    "description": "AniMark C4 context view",
+    "description": "Animark C4 context view",
     "body": [
       "c4",
       "title ${1:System context}",
@@ -188,7 +188,7 @@
   },
   "amk-state": {
     "prefix": "amk-state",
-    "description": "AniMark State (minimal example)",
+    "description": "Animark State (minimal example)",
     "body": [
       "state",
       "title ${1:示例状态机}",
@@ -203,7 +203,7 @@
   },
   "amk-pipeline": {
     "prefix": "amk-pipeline",
-    "description": "AniMark Pipeline (minimal example)",
+    "description": "Animark Pipeline (minimal example)",
     "body": [
       "pipeline",
       "title ${1:示例流水线}",
@@ -219,7 +219,7 @@
   },
   "amk-journey": {
     "prefix": "amk-journey",
-    "description": "AniMark Journey (minimal example)",
+    "description": "Animark Journey (minimal example)",
     "body": [
       "journey",
       "title ${1:示例旅程}",
@@ -233,7 +233,7 @@
   },
   "amk-decision": {
     "prefix": "amk-decision",
-    "description": "AniMark Decision (minimal example)",
+    "description": "Animark Decision (minimal example)",
     "body": [
       "decision",
       "title ${1:示例决策}",
@@ -251,7 +251,7 @@
   },
   "amk-swimlane": {
     "prefix": "amk-swimlane",
-    "description": "AniMark Swimlane (minimal example)",
+    "description": "Animark Swimlane (minimal example)",
     "body": [
       "swimlane",
       "title ${1:示例泳道}",
@@ -269,7 +269,7 @@
   },
   "amk-kanban": {
     "prefix": "amk-kanban",
-    "description": "AniMark Kanban (minimal example)",
+    "description": "Animark Kanban (minimal example)",
     "body": [
       "kanban",
       "title ${1:示例看板}",
@@ -285,7 +285,7 @@
   },
   "amk-dependency": {
     "prefix": "amk-dependency",
-    "description": "AniMark Dependency (minimal example)",
+    "description": "Animark Dependency (minimal example)",
     "body": [
       "dependency",
       "title ${1:示例依赖}",
@@ -301,7 +301,7 @@
   },
   "amk-class": {
     "prefix": "amk-class",
-    "description": "AniMark Class (minimal example)",
+    "description": "Animark Class (minimal example)",
     "body": [
       "class",
       "title ${1:示例类图}",
@@ -320,7 +320,7 @@
   },
   "amk-deployment": {
     "prefix": "amk-deployment",
-    "description": "AniMark Deployment (minimal example)",
+    "description": "Animark Deployment (minimal example)",
     "body": [
       "deployment",
       "title ${1:示例部署}",
@@ -336,7 +336,7 @@
   },
   "amk-component": {
     "prefix": "amk-component",
-    "description": "AniMark Component (minimal example)",
+    "description": "Animark Component (minimal example)",
     "body": [
       "component",
       "title ${1:示例组件}",
@@ -352,7 +352,7 @@
   },
   "amk-usecase": {
     "prefix": "amk-usecase",
-    "description": "AniMark Usecase (minimal example)",
+    "description": "Animark Usecase (minimal example)",
     "body": [
       "usecase",
       "title ${1:示例用例}",
@@ -366,7 +366,7 @@
   },
   "amk-package": {
     "prefix": "amk-package",
-    "description": "AniMark Package (minimal example)",
+    "description": "Animark Package (minimal example)",
     "body": [
       "package",
       "title ${1:示例包图}",
@@ -380,7 +380,7 @@
   },
   "amk-mindmap": {
     "prefix": "amk-mindmap",
-    "description": "AniMark Mindmap (minimal example)",
+    "description": "Animark Mindmap (minimal example)",
     "body": [
       "mindmap",
       "title ${1:示例脑图}",
@@ -394,7 +394,7 @@
   },
   "amk-wbs": {
     "prefix": "amk-wbs",
-    "description": "AniMark WBS (minimal example)",
+    "description": "Animark WBS (minimal example)",
     "body": [
       "wbs",
       "title ${1:示例 WBS}",
@@ -407,7 +407,7 @@
   },
   "amk-org": {
     "prefix": "amk-org",
-    "description": "AniMark Org (minimal example)",
+    "description": "Animark Org (minimal example)",
     "body": [
       "org",
       "title ${1:示例组织}",
@@ -423,7 +423,7 @@
   },
   "amk-tree": {
     "prefix": "amk-tree",
-    "description": "AniMark Tree (minimal example)",
+    "description": "Animark Tree (minimal example)",
     "body": [
       "tree",
       "title ${1:示例树}",
@@ -436,7 +436,7 @@
   },
   "amk-fishbone": {
     "prefix": "amk-fishbone",
-    "description": "AniMark Fishbone (minimal example)",
+    "description": "Animark Fishbone (minimal example)",
     "body": [
       "fishbone",
       "title ${1:示例鱼骨图}",
@@ -451,7 +451,7 @@
   },
   "amk-gantt": {
     "prefix": "amk-gantt",
-    "description": "AniMark Gantt (minimal example)",
+    "description": "Animark Gantt (minimal example)",
     "body": [
       "gantt",
       "title ${1:示例排期}",
@@ -465,7 +465,7 @@
   },
   "amk-requirement": {
     "prefix": "amk-requirement",
-    "description": "AniMark Requirement (minimal example)",
+    "description": "Animark Requirement (minimal example)",
     "body": [
       "requirement",
       "title ${1:示例需求}",
@@ -483,7 +483,7 @@
   },
   "amk-block": {
     "prefix": "amk-block",
-    "description": "AniMark Block (minimal example)",
+    "description": "Animark Block (minimal example)",
     "body": [
       "block",
       "title ${1:示例区块}",
@@ -499,7 +499,7 @@
   },
   "amk-ibd": {
     "prefix": "amk-ibd",
-    "description": "AniMark IBD (minimal example)",
+    "description": "Animark IBD (minimal example)",
     "body": [
       "ibd",
       "title ${1:示例 IBD}",
@@ -517,7 +517,7 @@
   },
   "amk-parametric": {
     "prefix": "amk-parametric",
-    "description": "AniMark Parametric (minimal example)",
+    "description": "Animark Parametric (minimal example)",
     "body": [
       "parametric",
       "title ${1:示例参数图}",
@@ -533,7 +533,7 @@
   },
   "amk-contextmap": {
     "prefix": "amk-contextmap",
-    "description": "AniMark Context Map (minimal example)",
+    "description": "Animark Context Map (minimal example)",
     "body": [
       "contextmap",
       "title ${1:示例上下文映射}",
@@ -547,7 +547,7 @@
   },
   "amk-eventstorming": {
     "prefix": "amk-eventstorming",
-    "description": "AniMark Event Storming (minimal example)",
+    "description": "Animark Event Storming (minimal example)",
     "body": [
       "eventstorming",
       "title ${1:示例事件风暴}",
@@ -567,7 +567,7 @@
   },
   "amk-capabilitymap": {
     "prefix": "amk-capabilitymap",
-    "description": "AniMark Capability Map (minimal example)",
+    "description": "Animark Capability Map (minimal example)",
     "body": [
       "capabilitymap",
       "title ${1:示例业务能力地图}",
@@ -586,7 +586,7 @@
   },
   "amk-gitgraph": {
     "prefix": "amk-gitgraph",
-    "description": "AniMark Git Graph (minimal example)",
+    "description": "Animark Git Graph (minimal example)",
     "body": [
       "gitgraph",
       "title ${1:示例分支演进}",
@@ -601,7 +601,7 @@
   },
   "amk-timeline": {
     "prefix": "amk-timeline",
-    "description": "AniMark Timeline (minimal example)",
+    "description": "Animark Timeline (minimal example)",
     "body": [
       "timeline",
       "title ${1:示例路线图}",
@@ -616,7 +616,7 @@
   },
   "amk-quadrant": {
     "prefix": "amk-quadrant",
-    "description": "AniMark Quadrant Chart (minimal example)",
+    "description": "Animark Quadrant Chart (minimal example)",
     "body": [
       "quadrant",
       "title ${1:示例优先级矩阵}",

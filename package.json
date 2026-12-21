@@ -1,7 +1,7 @@
 {
   "name": "animark-vscode",
-  "displayName": "AniMark",
-  "description": "Preview, lint and export AniMark diagrams-as-code (40 types) in VS Code and Cursor: syntax highlighting, snippets, live side preview, architecture diagnostics.",
+  "displayName": "Animark",
+  "description": "Preview, lint and export Animark diagrams-as-code (40 types) in VS Code and Cursor: syntax highlighting, snippets, live side preview, architecture diagnostics.",
   "version": "0.3.0",
   "publisher": "animark-org",
   "license": "MIT",
@@ -50,7 +50,7 @@
       {
         "id": "animark",
         "aliases": [
-          "AniMark",
+          "Animark",
           "animark"
         ],
         "extensions": [
@@ -175,13 +175,13 @@
       ]
     },
     "configuration": {
-      "title": "AniMark",
+      "title": "Animark",
       "properties": {
         "animark.apiUrl": {
           "type": "string",
           "default": "https://www.animark.org/api/mcp",
           "scope": "machine",
-          "markdownDescription": "AniMark service endpoint used to render, validate and lint diagrams. Diagram text is sent to this URL. Must be `https`; point it at your private deployment to keep diagrams in-house."
+          "markdownDescription": "Animark service endpoint used to render, validate and lint diagrams. Diagram text is sent to this URL. Must be `https`; point it at your private deployment to keep diagrams in-house."
         },
         "animark.apiKey": {
           "type": "string",
@@ -194,7 +194,7 @@
         "animark.studioUrl": {
           "type": "string",
           "default": "https://www.animark.org",
-          "markdownDescription": "Base URL of the AniMark web Studio used by **Open in Web Studio** (site root or full `/studio` URL).",
+          "markdownDescription": "Base URL of the Animark web Studio used by **Open in Web Studio** (site root or full `/studio` URL).",
           "scope": "machine"
         },
         "animark.ai.endpoint": {
@@ -224,7 +224,7 @@
         "animark.diagnostics.enabled": {
           "type": "boolean",
           "default": true,
-          "description": "Check diagrams with the AniMark service as you type and show errors and architecture warnings in the editor."
+          "description": "Check diagrams with the Animark service as you type and show errors and architecture warnings in the editor."
         },
         "animark.diagnostics.style": {
           "type": "boolean",

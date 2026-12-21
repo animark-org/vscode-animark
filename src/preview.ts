@@ -80,7 +80,7 @@ export class PreviewManager implements vscode.Disposable {
   openForActiveEditor(): void {
     const ed = vscode.window.activeTextEditor;
     if (!ed || !isAnimarkDoc(ed.document)) {
-      void vscode.window.showInformationMessage("AniMark: open a .animark / .amk file (or use the ▶ CodeLens above an ```animark block).");
+      void vscode.window.showInformationMessage("Animark: open a .animark / .amk file (or use the ▶ CodeLens above an ```animark block).");
       return;
     }
     this.open({ uri: ed.document.uri });
@@ -127,13 +127,13 @@ export class PreviewManager implements vscode.Disposable {
   private async exportSvg(): Promise<void> {
     const target = this.currentTarget();
     if (!target) {
-      void vscode.window.showInformationMessage("AniMark: open a .animark / .amk file first.");
+      void vscode.window.showInformationMessage("Animark: open a .animark / .amk file first.");
       return;
     }
     if (this.panel && this.frame?.key === keyOf(target)) return this.save(target, "svg", new TextEncoder().encode(this.frame.svg));
     const src = await this.sourceOf(target);
     if (!src?.dsl.trim()) {
-      void vscode.window.showInformationMessage("AniMark: nothing to export — the diagram is empty.");
+      void vscode.window.showInformationMessage("Animark: nothing to export — the diagram is empty.");
       return;
     }
     try {
@@ -141,7 +141,7 @@ export class PreviewManager implements vscode.Disposable {
       if (!r.svg) throw new Error(r.errors[0]?.message ?? "the diagram has errors.");
       await this.save(target, "svg", new TextEncoder().encode(withCjkFonts(r.svg)));
     } catch (e) {
-      void vscode.window.showErrorMessage(`AniMark: export failed — ${e instanceof Error ? e.message : String(e)}`);
+      void vscode.window.showErrorMessage(`Animark: export failed — ${e instanceof Error ? e.message : String(e)}`);
     }
   }
 
@@ -153,7 +153,7 @@ export class PreviewManager implements vscode.Disposable {
       return;
     }
     const dist = vscode.Uri.joinPath(this.ctx.extensionUri, "dist");
-    const panel = vscode.window.createWebviewPanel("animarkPreview", "AniMark Preview", { viewColumn: vscode.ViewColumn.Beside, preserveFocus: true }, {
+    const panel = vscode.window.createWebviewPanel("animarkPreview", "Animark Preview", { viewColumn: vscode.ViewColumn.Beside, preserveFocus: true }, {
       enableScripts: true,
       retainContextWhenHidden: true,
       localResourceRoots: [dist],
@@ -182,7 +182,7 @@ export class PreviewManager implements vscode.Disposable {
     const css = webview.asWebviewUri(vscode.Uri.joinPath(dist, "webview.css"));
     const csp = buildCsp(webview.cspSource, n);
     return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="${csp}">
-<meta name="viewport" content="width=device-width, initial-scale=1.0"><link rel="stylesheet" href="${css}"><title>AniMark Preview</title></head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"><link rel="stylesheet" href="${css}"><title>Animark Preview</title></head>
 <body><div id="app"></div><script nonce="${n}" src="${js}"></script></body></html>`;
   }
 
@@ -207,7 +207,7 @@ export class PreviewManager implements vscode.Disposable {
       return;
     }
     this.lineOffset = src.lineOffset;
-    this.panel.title = `AniMark: ${src.title}`;
+    this.panel.title = `Animark: ${src.title}`;
 
     let result: RenderResult | undefined;
     if (src.dsl.trim()) {
@@ -320,7 +320,7 @@ export class PreviewManager implements vscode.Disposable {
     });
     if (!dest) return;
     await vscode.workspace.fs.writeFile(dest, bytes);
-    void vscode.window.showInformationMessage(`AniMark: exported ${dest.path.split("/").pop()}`);
+    void vscode.window.showInformationMessage(`Animark: exported ${dest.path.split("/").pop()}`);
   }
 
   private async doOpenInStudio(): Promise<void> {
@@ -333,7 +333,7 @@ export class PreviewManager implements vscode.Disposable {
       return;
     }
     if (r.reason === "empty") {
-      void vscode.window.showInformationMessage("AniMark: nothing to open — open a diagram first.");
+      void vscode.window.showInformationMessage("Animark: nothing to open — open a diagram first.");
       return;
     }
     const pick = await vscode.window.showWarningMessage(

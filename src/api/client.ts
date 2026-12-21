@@ -1,4 +1,4 @@
-// AniMark 远端服务的无状态客户端: 一次工具调用 = 一次 JSON-RPC `tools/call` POST。解析与渲染全部在服务端完成。
+// Animark 远端服务的无状态客户端: 一次工具调用 = 一次 JSON-RPC `tools/call` POST。解析与渲染全部在服务端完成。
 import { resolveServiceConfig, type ServiceConfig } from "./config";
 import { RemoteError } from "./errors";
 
@@ -235,7 +235,7 @@ export class AnimarkClient {
       return hit;
     }
     const wait = (this.cooldown.get(config.apiUrl) ?? 0) - this.now();
-    if (wait > 0) return Promise.reject(new RemoteError("rate-limit", `Rate limited by the AniMark service; retrying in ${Math.ceil(wait / 1000)}s.`, wait));
+    if (wait > 0) return Promise.reject(new RemoteError("rate-limit", `Rate limited by the Animark service; retrying in ${Math.ceil(wait / 1000)}s.`, wait));
     const p = this.send(config, tool, args);
     this.cache.set(key, p);
     if (this.cache.size > CACHE_ENTRIES) this.cache.delete(this.cache.keys().next().value as string);
@@ -260,19 +260,19 @@ export class AnimarkClient {
       const seconds = Number(res.headers.get("retry-after"));
       const ms = seconds > 0 ? seconds * 1000 : DEFAULT_RETRY_AFTER_MS;
       this.cooldown.set(config.apiUrl, this.now() + ms);
-      throw new RemoteError("rate-limit", `Rate limited by the AniMark service; retrying in ${Math.ceil(ms / 1000)}s.`, ms);
+      throw new RemoteError("rate-limit", `Rate limited by the Animark service; retrying in ${Math.ceil(ms / 1000)}s.`, ms);
     }
     // the code may arrive as a JSON field, inside a JSON-RPC error or as plain text from a gateway
     if (res.status === 403 && text.includes("SSO_REQUIRED")) throw new RemoteError("auth", SSO_REQUIRED_MESSAGE);
     if (res.status === 401 || res.status === 403) throw new RemoteError("auth", `The service rejected the request (HTTP ${res.status}). Run “Animark: Set API Key” to update it.`);
-    if (!res.ok) throw new RemoteError("server", `The AniMark service returned HTTP ${res.status}.`);
+    if (!res.ok) throw new RemoteError("server", `The Animark service returned HTTP ${res.status}.`);
     const rpc = rpcMessage(text, res.headers.get("content-type") ?? "", id) as
       | { result?: { structuredContent?: Record<string, unknown>; isError?: boolean }; error?: { code?: number; message?: string } }
       | null;
-    if (rpc?.error) throw new RemoteError("server", `The AniMark service reported: ${rpc.error.message ?? "unknown error"}`, undefined, rpc.error.code === -32602);
+    if (rpc?.error) throw new RemoteError("server", `The Animark service reported: ${rpc.error.message ?? "unknown error"}`, undefined, rpc.error.code === -32602);
     const data = rpc?.result?.structuredContent;
     if (!data) throw new RemoteError("bad-response", "The endpoint did not return an MCP tool result.");
-    if (rpc?.result?.isError) throw new RemoteError("server", "The AniMark service could not process the diagram.");
+    if (rpc?.result?.isError) throw new RemoteError("server", "The Animark service could not process the diagram.");
     return data;
   }
 }

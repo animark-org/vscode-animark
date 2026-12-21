@@ -127,7 +127,7 @@ describe("extension manifest", () => {
     expect(manifest.name).toBe("animark-vscode");
     expect(manifest.publisher).toBe("animark-org");
     expect(manifest.engines.vscode).toBe("^1.85.0");
-    expect(manifest.displayName).toBe("AniMark");
+    expect(manifest.displayName).toBe("Animark");
     expect(manifest.icon).toBe("media/icon.png");
     expect(manifest.repository.url).toContain("animark-org");
     expect(manifest.main).toBe("./dist/extension.js");

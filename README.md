@@ -1,14 +1,14 @@
-# AniMark for VS Code & Cursor
+# Animark for VS Code & Cursor
 
 **English** | [简体中文](#简体中文)
 
 Write diagrams as text in `.animark` / `.amk` files or Markdown, preview them beside your code, and catch architecture problems while you type. Works in VS Code and compatible editors (VS Code API `^1.85.0`).
 
-> **Network use.** This extension is a thin client. Diagrams are rendered, validated and linted by the AniMark service, so their text is sent over HTTPS to `animark.apiUrl` (default `https://www.animark.org/api/mcp`). This happens when you preview, export or lint, and automatically for open `.animark` files and `animark` Markdown blocks while diagnostics are enabled. Use a private endpoint, or set `animark.diagnostics.enabled` to `false`, if that is not acceptable for your content.
+> **Network use.** This extension is a thin client. Diagrams are rendered, validated and linted by the Animark service, so their text is sent over HTTPS to `animark.apiUrl` (default `https://www.animark.org/api/mcp`). This happens when you preview, export or lint, and automatically for open `.animark` files and `animark` Markdown blocks while diagnostics are enabled. Use a private endpoint, or set `animark.diagnostics.enabled` to `false`, if that is not acceptable for your content.
 
-![AniMark preview, Paper Light theme](https://raw.githubusercontent.com/animark-org/vscode-animark/main/docs/screenshots/readme/preview-paper-light.png)
+![Animark preview, Paper Light theme](https://raw.githubusercontent.com/animark-org/vscode-animark/main/docs/screenshots/readme/preview-paper-light.png)
 
-![AniMark preview, Paper Dark theme](https://raw.githubusercontent.com/animark-org/vscode-animark/main/docs/screenshots/readme/preview-paper-dark.png)
+![Animark preview, Paper Dark theme](https://raw.githubusercontent.com/animark-org/vscode-animark/main/docs/screenshots/readme/preview-paper-dark.png)
 
 *The preview renders with the Paper theme, light and dark, the same as the web Studio. The diagram is [`sample.animark`](docs/screenshots/readme/sample.animark).* Full documentation: [animark.org/docs](https://www.animark.org/docs), and [this extension's page](https://www.animark.org/docs/integrations/vscode-extension).
 
@@ -17,7 +17,7 @@ Write diagrams as text in `.animark` / `.amk` files or Markdown, preview them be
 - **Live side preview** of 40 diagram types, refreshed 300 ms after you stop typing. Zoom, pan, fit-to-center, and the same Paper theme as the web Studio: **Theme** in the preview toolbar cycles *Auto* (follows your IDE's light/dark), *Paper Light* and *Paper Dark*. The last good frame stays on screen while the code is temporarily invalid or the service is unreachable.
 - **Completion and hover for semantic highlighting**: inside `{ }` the editor offers `role`, `status`, `current`, `critical`, `particles` and `style`, limited to what the diagram type draws; `status:` lists only the values that type accepts. Hovering a key explains it, says whether this diagram type supports it, and links to *Theme colours & semantic highlighting* in the docs. The diagram list, aliases, `@pin` support, status values and limits come from the service (`list_diagram_types`) and fall back to a bundled snapshot.
 - **Architecture diagnostics**: syntax errors and warnings as squiggles and Problems entries. `architecture`, `c4`, `deployment`, `flowchart` and `component` diagrams are also checked for anti-patterns such as direct database access from entry points and synchronous dependency cycles. With `animark.diagnostics.style` on, style findings from the service are shown too (hard-coded colours, shapes, routing, `particles` limit, `current` / `critical` on diagram types that do not draw them). The extension adds three warnings of its own: an invalid `status` value, more connectors with `particles: true` than the limit, and `critical` together with `status: error`.
-- **Markdown support**: a `▶ Preview in AniMark` CodeLens above every ```` ```animark ```` block in `.md` / `.mdx`.
+- **Markdown support**: a `▶ Preview in Animark` CodeLens above every ```` ```animark ```` block in `.md` / `.mdx`.
 - **Language support**: syntax highlighting for headers, keywords, node properties, edge arrows, comments and layout hints, plus a minimal snippet for each of the 40 diagram types: `amk-<type>` (for example `amk-gantt`, `amk-kanban`), and the short forms `amk-flow`, `amk-seq`, `amk-arch` and `amk-blast`.
 - **Export** to SVG or 2x PNG. Both match the web Studio's export, including the footnote that lists the full text of collapsed edge labels. See [Export](#export).
 - **Open in Web Studio** for the animated, interactive view.
@@ -106,7 +106,7 @@ The extension contains no telemetry or analytics code. To stop automatic request
 
 ## Generating diagrams
 
-Deterministic generators (class, ER, package, dependency, chord, tree, gitGraph, deployment, architecture, pipeline, tracing from Jaeger / OTLP JSON, sankey, quadrant, use case, requirement, gantt, timeline, kanban, WBS) read your files locally and need no AI model. The result is then validated by the AniMark service; if the service is unreachable the file is still saved and marked as not validated.
+Deterministic generators (class, ER, package, dependency, chord, tree, gitGraph, deployment, architecture, pipeline, tracing from Jaeger / OTLP JSON, sankey, quadrant, use case, requirement, gantt, timeline, kanban, WBS) read your files locally and need no AI model. The result is then validated by the Animark service; if the service is unreachable the file is still saved and marked as not validated.
 
 AI generators (sequence, flowchart, decision, state, C4, component, context map, lineage, blast radius, tracing from source) send a compressed summary of the selected code to the editor's language model or to `animark.ai.endpoint`. With neither available, you can copy the prompt to the clipboard.
 
@@ -139,7 +139,7 @@ Use `npm run watch` while developing. To release, update `version` and `CHANGELO
 
 用文本编写图表（`.animark` / `.amk` 文件或 Markdown 代码块），在编辑器旁实时预览，并在输入时发现架构问题。支持 VS Code 及兼容编辑器（`^1.85.0`）。文档：[animark.org/docs](https://www.animark.org/docs)，以及[本扩展的文档页](https://www.animark.org/docs/integrations/vscode-extension)。
 
-> **网络使用。** 本扩展是瘦客户端：图表由 AniMark 服务渲染、校验和检查，所以图表文本会通过 HTTPS 发送到 `animark.apiUrl`（默认 `https://www.animark.org/api/mcp`）。预览、导出、检查时会发送；诊断开启时，打开的 `.animark` 文件和 Markdown 里的 `animark` 代码块也会自动发送。内容不能外发时，请使用私有端点，或把 `animark.diagnostics.enabled` 设为 `false`。
+> **网络使用。** 本扩展是瘦客户端：图表由 Animark 服务渲染、校验和检查，所以图表文本会通过 HTTPS 发送到 `animark.apiUrl`（默认 `https://www.animark.org/api/mcp`）。预览、导出、检查时会发送；诊断开启时，打开的 `.animark` 文件和 Markdown 里的 `animark` 代码块也会自动发送。内容不能外发时，请使用私有端点，或把 `animark.diagnostics.enabled` 设为 `false`。
 
 ### 功能
 
@@ -147,7 +147,7 @@ Use `npm run watch` while developing. To release, update `version` and `CHANGELO
 - **侧边实时预览**：40 种图表类型的静态 SVG，停止输入 300 ms 后刷新，支持缩放、平移；预览工具栏的 **Theme** 按钮在 Auto（跟随 IDE 明暗）/ Paper Light / Paper Dark 之间切换，与 Web Studio 同一套 Paper 主题。代码暂时无效或服务不可达时，保留上一张有效画面。
 - **语义键补全与悬停**：在 `{ }` 里补全 `role`、`status`、`current`、`critical`、`particles`、`style`，只列该图型支持的键；`status:` 后只列该图型合法的取值。悬停可看含义、本图型是否支持，并链接到文档站「主题配色与语义高亮」。图表列表、别名、`@pin` 支持、取值与上限来自服务（`list_diagram_types`），离线时用内置快照。
 - **架构诊断**：语法错误与架构反模式以波浪线和「问题」面板呈现。开启 `animark.diagnostics.style`（默认开）后，还会显示服务端的样式检查结果（写死的颜色、形状、走线、`particles` 上限、在不画它们的图型里使用 `current` / `critical`）。扩展自己另补三条警告：`status` 取值非法、带 `particles: true` 的连线超过上限、`critical` 与 `status: error` 同时出现。
-- **Markdown 支持**：`.md` / `.mdx` 里每个 ```` ```animark ```` 代码块上方有 `▶ Preview in AniMark`。
+- **Markdown 支持**：`.md` / `.mdx` 里每个 ```` ```animark ```` 代码块上方有 `▶ Preview in Animark`。
 - **导出**：SVG 或 2 倍 PNG，与 Studio 导出一样带折叠标签的脚注，并为中文补充字体回退；画布内置文字跟随编辑器显示语言（`zh*` → 中文，其余英文，旧版 runner 自动回退）。SVG 不内嵌字体，文字用打开它的机器上的字体；PNG 在本机光栅化，底色为所用主题的 Paper 画布色。
 - **在 Web Studio 中打开**：查看动画与交互视图。
 - **从代码生成图表**：右键文件或文件夹，选择 **Generate Diagram from Selection...**。确定性生成器在本地读取文件，不需要 AI 模型；AI 生成器会把所选代码的摘要发给编辑器的语言模型或 `animark.ai.endpoint`。

@@ -300,7 +300,7 @@
 | 4 | 没有 API token、`SSO_REQUIRED`、自托管 runner 的说明 | README 有「Self-hosted and enterprise setup」「SSO_REQUIRED」，且 `apiUrl` 只接受 https | 页面全篇 |
 | 5 | 没有「数据与隐私」表，也没提 AI 生成器会把所选代码摘要发给语言模型 | README 有隐私表和 AI 生成器说明 | 页面 `:28` 只提了诊断 |
 | 6 | 快捷键只写 `Ctrl+K V` | `cmd+k v`（mac）和 `ctrl+k v`（`package.json` 的 `keybindings`），且仅在 `editorLangId == animark` 时生效 | 页面 `:51` |
-| 7 | 「Markdown 里标 `animark` 的代码块提供预览入口」 | 是 CodeLens `▶ Preview in AniMark`，只在 `.md` / `.mdx`；诊断只覆盖前 10 个块；内部命令 `animark.previewBlock` 不对用户显示 | 页面 `:34` |
+| 7 | 「Markdown 里标 `animark` 的代码块提供预览入口」 | 是 CodeLens `▶ Preview in Animark`，只在 `.md` / `.mdx`；诊断只覆盖前 10 个块；内部命令 `animark.previewBlock` 不对用户显示 | 页面 `:34` |
 | 8 | 命令表 5 行 | 与 README 的 5 个命令一致。`package.json` 还有第 6 个 `Preview Block`，它被隐藏（`when: false`），所以这条没问题 | 页面 `:50-56` |
 | 9 | 没有 100,000 字符上限、限流重试 | README 的 Limits 一节有 | — |
 | 10 | 没提 0.2.0 新增的补全 / 悬停 / `@pin` 不支持图型的警告 | README 只有一小段，CHANGELOG 有完整说明 | 页面 `:42` |

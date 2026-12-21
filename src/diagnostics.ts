@@ -23,7 +23,7 @@ const SEVERITY = {
 function toDiagnostic(doc: vscode.TextDocument, s: DiagnosticSpec): vscode.Diagnostic {
   const line = Math.min(s.line, Math.max(0, doc.lineCount - 1));
   const d = new vscode.Diagnostic(new vscode.Range(line, s.startChar, line, s.endChar), s.message, SEVERITY[s.severity]);
-  d.source = "AniMark";
+  d.source = "Animark";
   if (s.code) d.code = s.code;
   return d;
 }
@@ -60,7 +60,7 @@ export function registerDiagnostics(client: AnimarkClient, onKeysChanged?: (fn: 
       await check(doc, withStyle);
     } catch (e) {
       // 服务不可用时保留上一轮诊断, 只在状态栏提示; 限流则到点重试
-      vscode.window.setStatusBarMessage(`$(warning) AniMark: ${e instanceof Error ? e.message : String(e)}`, STATUS_MS);
+      vscode.window.setStatusBarMessage(`$(warning) Animark: ${e instanceof Error ? e.message : String(e)}`, STATUS_MS);
       if (e instanceof RemoteError && e.retryAfterMs) schedule(doc, e.retryAfterMs, withStyle);
     }
   }
@@ -96,18 +96,18 @@ export function registerDiagnostics(client: AnimarkClient, onKeysChanged?: (fn: 
   async function lintCommand(): Promise<void> {
     const doc = vscode.window.activeTextEditor?.document;
     if (!doc || !(isAnimarkDoc(doc) || isMarkdownDoc(doc))) {
-      void vscode.window.showInformationMessage("AniMark: open a .animark / .amk file or a Markdown file with animark blocks first.");
+      void vscode.window.showInformationMessage("Animark: open a .animark / .amk file or a Markdown file with animark blocks first.");
       return;
     }
     try {
-      await vscode.window.withProgress({ location: vscode.ProgressLocation.Window, title: "AniMark: linting…" }, () => check(doc, true));
+      await vscode.window.withProgress({ location: vscode.ProgressLocation.Window, title: "Animark: linting…" }, () => check(doc, true));
     } catch (e) {
-      void vscode.window.showErrorMessage(`AniMark: ${e instanceof Error ? e.message : String(e)}`);
+      void vscode.window.showErrorMessage(`Animark: ${e instanceof Error ? e.message : String(e)}`);
       return;
     }
     const found = collection.get(doc.uri)?.length ?? 0;
     const skipped = sourcesOf(doc).some((s) => isLintable(s.dsl)) ? "" : " Architecture rules apply to architecture, c4, deployment, flowchart and component diagrams only; syntax was checked.";
-    void vscode.window.showInformationMessage(`AniMark: ${found === 0 ? "no problems found." : `${found} problem(s), see the Problems panel.`}${skipped}`);
+    void vscode.window.showInformationMessage(`Animark: ${found === 0 ? "no problems found." : `${found} problem(s), see the Problems panel.`}${skipped}`);
     if (found > 0) await vscode.commands.executeCommand("workbench.actions.view.problems");
   }
 
