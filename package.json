@@ -1,6 +1,6 @@
 {
   "name": "animark-vscode",
-  "displayName": "AniMark",
+  "displayName": "Animark",
   "description": "Preview, lint and export AniMark diagrams-as-code (40 types) in VS Code and Cursor: syntax highlighting, snippets, live side preview, architecture diagnostics.",
   "version": "0.3.0",
   "publisher": "animark-org",
