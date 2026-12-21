@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.1
+
+### Changed
+
+- The product name is spelled **Animark** everywhere (display name, messages, diagnostics source, grammar name, documentation). Command IDs, settings keys and the `animark` fence/language ID are unchanged.
+- This is the first version published to the stores; it includes everything listed under 0.3.0 below (0.3.0 was never released).
+
 ## 0.3.0
 
 ### Added
