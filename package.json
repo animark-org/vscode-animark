@@ -2,7 +2,7 @@
   "name": "animark-vscode",
   "displayName": "Animark",
   "description": "Preview, lint and export Animark diagrams-as-code (40 types) in VS Code and Cursor: syntax highlighting, snippets, live side preview, architecture diagnostics.",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "publisher": "animark-org",
   "license": "MIT",
   "icon": "media/icon.png",
