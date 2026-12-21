@@ -63,7 +63,7 @@
 ### 7. Markdown 里的预览入口
 
 - 现状：「Markdown 里标 `animark` 的代码块提供预览入口」。
-- 实际：`.md` / `.mdx` 里每个 ```` ```animark ```` 代码块上方有 CodeLens `▶ Preview in AniMark`；诊断只覆盖一个文档的前 10 个块。
+- 实际：`.md` / `.mdx` 里每个 ```` ```animark ```` 代码块上方有 CodeLens `▶ Preview in Animark`；诊断只覆盖一个文档的前 10 个块。
 - 建议：写出 CodeLens 的名字和 10 个块的限制。
 
 ### 8. 14a §5 第 8、9、10 条：能力与限制
@@ -87,7 +87,7 @@
 出现的位置：`vscode-extension.ts:9, 16, 23`（摘要、Install 段、`access` 块的 `lead`），`install.ts:34`，`faq.ts:64-72`（`vscode-not-listed`）。上架后：
 
 - 摘要去掉「Closed beta」。
-- Install 段改成「在扩展视图搜索 **AniMark**，或运行 `ext install animark-org.animark-vscode`」，并写明 Open VSX 的安装方式（VSCodium、Cursor、Windsurf 等用 Open VSX 的编辑器）。
+- Install 段改成「在扩展视图搜索 **Animark**，或运行 `ext install animark-org.animark-vscode`」，并写明 Open VSX 的安装方式（VSCodium、Cursor、Windsurf 等用 Open VSX 的编辑器）。
 - `vscode-not-listed` 整条删除，或改成「Cursor / Windsurf 里搜不到」的说明（取决于它们各自用哪个市场，上架后实测）。
 - 14a §5 第 12 条：标题写「VS Code / Cursor 扩展」、正文列了 Windsurf 与 Antigravity，而 README 只承诺「VS Code 及兼容编辑器（`^1.85.0`）」。建议只写已验证过的编辑器，其余写成「兼容 VS Code 扩展的编辑器」。
 

@@ -26,21 +26,21 @@ export async function migrateLegacyKeys(keys: KeyStore): Promise<void> {
   const names = settingNames(report.migrated);
   const remove = "Remove from settings.json";
   const choice = await vscode.window.showInformationMessage(
-    `AniMark now keeps your ${names} in VS Code's secret storage. The plain-text copy is still in your user settings.`,
+    `Animark now keeps your ${names} in VS Code's secret storage. The plain-text copy is still in your user settings.`,
     remove,
   );
   if (choice !== remove) return;
   const failed = await keys.removeLegacy(report.migrated);
   if (failed.length) {
-    void vscode.window.showWarningMessage(`AniMark: could not remove ${settingNames(failed)} automatically. Delete ${failed.length > 1 ? "them" : "it"} from settings.json by hand.`);
+    void vscode.window.showWarningMessage(`Animark: could not remove ${settingNames(failed)} automatically. Delete ${failed.length > 1 ? "them" : "it"} from settings.json by hand.`);
   } else {
-    void vscode.window.showInformationMessage("AniMark: removed the plain-text key from your user settings.");
+    void vscode.window.showInformationMessage("Animark: removed the plain-text key from your user settings.");
   }
 }
 
 async function promptAndStore(keys: KeyStore, kind: KeyKind, prompt: string): Promise<void> {
   const value = await vscode.window.showInputBox({
-    title: `AniMark: Set ${KEY_INFO[kind].label}`,
+    title: `Animark: Set ${KEY_INFO[kind].label}`,
     prompt,
     password: true,
     ignoreFocusOut: true,
@@ -49,16 +49,16 @@ async function promptAndStore(keys: KeyStore, kind: KeyKind, prompt: string): Pr
   if (value === undefined || !value.trim()) return; // 取消或留空 = 不改; 要清除请用 Clear API Keys
   try {
     await keys.set(kind, value);
-    void vscode.window.showInformationMessage(`AniMark: ${KEY_INFO[kind].label} saved to secret storage.`);
+    void vscode.window.showInformationMessage(`Animark: ${KEY_INFO[kind].label} saved to secret storage.`);
   } catch (e) {
-    void vscode.window.showErrorMessage(`AniMark: could not save the key — ${e instanceof Error ? e.message : String(e)}`);
+    void vscode.window.showErrorMessage(`Animark: could not save the key — ${e instanceof Error ? e.message : String(e)}`);
   }
 }
 
 async function clearAll(keys: KeyStore): Promise<void> {
   const clear = "Clear Keys";
   const choice = await vscode.window.showWarningMessage(
-    "Clear the AniMark API key and AI API key stored on this machine?",
+    "Clear the Animark API key and AI API key stored on this machine?",
     { modal: true, detail: "Any plain-text copy left in your user settings is removed too." },
     clear,
   );
@@ -66,18 +66,18 @@ async function clearAll(keys: KeyStore): Promise<void> {
   try {
     const { legacyRemoveFailed } = await keys.clearAll();
     if (legacyRemoveFailed.length) {
-      void vscode.window.showWarningMessage(`AniMark: keys cleared, but ${settingNames(legacyRemoveFailed)} could not be removed from settings.json. Delete ${legacyRemoveFailed.length > 1 ? "them" : "it"} by hand.`);
+      void vscode.window.showWarningMessage(`Animark: keys cleared, but ${settingNames(legacyRemoveFailed)} could not be removed from settings.json. Delete ${legacyRemoveFailed.length > 1 ? "them" : "it"} by hand.`);
     } else {
-      void vscode.window.showInformationMessage("AniMark: API keys cleared.");
+      void vscode.window.showInformationMessage("Animark: API keys cleared.");
     }
   } catch (e) {
-    void vscode.window.showErrorMessage(`AniMark: could not clear the keys — ${e instanceof Error ? e.message : String(e)}`);
+    void vscode.window.showErrorMessage(`Animark: could not clear the keys — ${e instanceof Error ? e.message : String(e)}`);
   }
 }
 
 export function registerKeyCommands(keys: KeyStore): vscode.Disposable {
   return vscode.Disposable.from(
-    vscode.commands.registerCommand("animark.setApiKey", () => promptAndStore(keys, "api", "Token sent to the AniMark service as “Authorization: Bearer …”. Stored in VS Code's secret storage, not settings.json.")),
+    vscode.commands.registerCommand("animark.setApiKey", () => promptAndStore(keys, "api", "Token sent to the Animark service as “Authorization: Bearer …”. Stored in VS Code's secret storage, not settings.json.")),
     vscode.commands.registerCommand("animark.setAiApiKey", () => promptAndStore(keys, "ai", "Key sent to animark.ai.endpoint by the AI generators. Stored in VS Code's secret storage, not settings.json.")),
     vscode.commands.registerCommand("animark.clearApiKeys", () => clearAll(keys)),
   );

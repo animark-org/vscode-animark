@@ -1,4 +1,4 @@
-// Offline stand-in for the AniMark service in unit tests. It checks structure (known diagram header, balanced brackets)
+// Offline stand-in for the Animark service in unit tests. It checks structure (known diagram header, balanced brackets)
 // and the semantic rules the service enforces with `style: true`, plus the three the extension adds locally. Real parsing
 // and rendering happen server-side and are not tested here.
 import { SNAPSHOT } from "../../src/capabilities";

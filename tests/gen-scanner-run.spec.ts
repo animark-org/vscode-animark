@@ -131,7 +131,7 @@ describe("output naming (never overwrite)", () => {
   it("header comments do not break routing, and carry warnings", async () => {
     const text = withHeader("flowchart\nnode a : A\nnode b : B\na -> b\n", "flowchart", "demo", "offline", ["heads up"]);
     expect(text.split("\n")[0]).toBe("flowchart");
-    expect(text).toMatch(/\n\/\/ AniMark/);
+    expect(text).toMatch(/\n\/\/ Animark/);
     expect(text).toMatch(/\/\/ ! heads up/);
     await expectValid(text);
   });

@@ -23,7 +23,7 @@ app.innerHTML = `
   <div class="group">
     <button id="btn-svg" title="Save the diagram as SVG">Export SVG</button>
     <button id="btn-png" title="Save the diagram as 2x PNG">Export PNG</button>
-    <button id="btn-studio" title="Open this diagram in the AniMark web Studio">Open in Studio</button>
+    <button id="btn-studio" title="Open this diagram in the Animark web Studio">Open in Studio</button>
   </div>
 </header>
 <div id="diag" class="diag" role="status" hidden></div>
@@ -111,7 +111,7 @@ async function render(svg: string, theme: "light" | "dark", key: string): Promis
     const next = await load(svg);
     if (id !== seq) return;
     next.className = "diagram";
-    next.alt = "AniMark diagram preview";
+    next.alt = "Animark diagram preview";
     next.draggable = false;
     wrapper.replaceChildren(next);
     img = next;

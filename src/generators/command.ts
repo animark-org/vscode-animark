@@ -58,7 +58,7 @@ async function chooseOutputDir(firstPath: string): Promise<string | undefined> {
     ui: {
       confirmCreate: async (dir) => {
         const create = "Create Folder";
-        return (await vscode.window.showWarningMessage(`AniMark: the folder ${dir} does not exist.`, { modal: true, detail: "Create it and write the generated diagram there?" }, create)) === create;
+        return (await vscode.window.showWarningMessage(`Animark: the folder ${dir} does not exist.`, { modal: true, detail: "Create it and write the generated diagram there?" }, create)) === create;
       },
       pick: async ({ suggested, existing }) => {
         const other = "Choose another folder…";
@@ -67,7 +67,7 @@ async function chooseOutputDir(firstPath: string): Promise<string | undefined> {
           ...existing.map((e) => ({ label: `${e}/`, description: "already in this project" })),
           { label: other },
         ];
-        const pick = await vscode.window.showQuickPick(items, { title: "AniMark: where should generated diagrams go?", placeHolder: root ? "Your choice is saved in this workspace's settings (animark.outputDirectory)." : "Open a folder to have this remembered.", ignoreFocusOut: true });
+        const pick = await vscode.window.showQuickPick(items, { title: "Animark: where should generated diagrams go?", placeHolder: root ? "Your choice is saved in this workspace's settings (animark.outputDirectory)." : "Open a folder to have this remembered.", ignoreFocusOut: true });
         if (!pick) return undefined;
         if (pick.label !== other) return pick.label.replace(/\/$/, "");
         const chosen = await vscode.window.showOpenDialog({ canSelectFolders: true, canSelectFiles: false, canSelectMany: false, defaultUri: vscode.Uri.file(base), openLabel: "Use This Folder" });
@@ -81,12 +81,12 @@ async function chooseOutputDir(firstPath: string): Promise<string | undefined> {
 export async function generateFromSelection(client: AnimarkClient, keys: KeyStore, uri?: vscode.Uri, uris?: vscode.Uri[]): Promise<void> {
   const selected = resolveSelection(uri, uris);
   if (selected.length === 0) {
-    void vscode.window.showInformationMessage("AniMark: select a file or folder in the Explorer first.");
+    void vscode.window.showInformationMessage("Animark: select a file or folder in the Explorer first.");
     return;
   }
-  const scan = await vscode.window.withProgress({ location: vscode.ProgressLocation.Window, title: "AniMark: scanning…" }, () => scanPaths(selected));
+  const scan = await vscode.window.withProgress({ location: vscode.ProgressLocation.Window, title: "Animark: scanning…" }, () => scanPaths(selected));
   if (scan.files.length === 0) {
-    void vscode.window.showWarningMessage("AniMark: no readable text files found in the selection.");
+    void vscode.window.showWarningMessage("Animark: no readable text files found in the selection.");
     return;
   }
   const fp = fingerprint(scan);
@@ -106,7 +106,7 @@ export async function generateFromSelection(client: AnimarkClient, keys: KeyStor
   const cfg = vscode.workspace.getConfiguration("animark");
   const input = { scan, targetName };
   try {
-    const out = await vscode.window.withProgress({ location: vscode.ProgressLocation.Notification, title: `AniMark: generating ${pick.label}…` }, () =>
+    const out = await vscode.window.withProgress({ location: vscode.ProgressLocation.Notification, title: `Animark: generating ${pick.label}…` }, () =>
       runGenerator(pick.gid!, input, {
         validate: async (dsl) => {
           const v = await client.validate(dsl, { style: vscode.workspace.getConfiguration("animark").get<boolean>("diagnostics.style", true) });
@@ -121,20 +121,20 @@ export async function generateFromSelection(client: AnimarkClient, keys: KeyStor
     const doc = await vscode.workspace.openTextDocument(vscode.Uri.file(file));
     await vscode.window.showTextDocument(doc, { viewColumn: vscode.ViewColumn.One });
     await vscode.commands.executeCommand("animark.openPreviewSide");
-    if (out.notes.length) void vscode.window.showInformationMessage(`AniMark: ${out.notes[0]}`);
+    if (out.notes.length) void vscode.window.showInformationMessage(`Animark: ${out.notes[0]}`);
   } catch (e) {
     if (e instanceof NoModelAvailableError) {
       const spec = "Copy Structured Prompt & Context to Clipboard";
       const choice = await vscode.window.showWarningMessage(
-        "AniMark: no language model is available. Configure animark.ai.endpoint (and “Animark: Set AI API Key”) or paste a ready-made prompt into your AI chat.",
+        "Animark: no language model is available. Configure animark.ai.endpoint (and “Animark: Set AI API Key”) or paste a ready-made prompt into your AI chat.",
         spec,
       );
       if (choice === spec) {
         await vscode.env.clipboard.writeText(e.prompt);
-        void vscode.window.showInformationMessage("AniMark: prompt copied — paste it into Cursor / Claude Code / any chat, then save the reply as a .animark file.");
+        void vscode.window.showInformationMessage("Animark: prompt copied — paste it into Cursor / Claude Code / any chat, then save the reply as a .animark file.");
       }
       return;
     }
-    void vscode.window.showErrorMessage(`AniMark: ${e instanceof GeneratorError || e instanceof Error ? e.message : String(e)}`);
+    void vscode.window.showErrorMessage(`Animark: ${e instanceof GeneratorError || e instanceof Error ? e.message : String(e)}`);
   }
 }

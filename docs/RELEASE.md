@@ -95,7 +95,7 @@ Also try the `.vsix` in a clean VS Code profile (`code --profile-temp --install-
 ## 5. Tag and release
 
 ```bash
-git tag -a v0.3.0 -m "AniMark for VS Code 0.3.0"
+git tag -a v0.3.0 -m "Animark for VS Code 0.3.0"
 git push origin v0.3.0
 ```
 
@@ -110,7 +110,7 @@ Then, in the Actions tab, open the run:
 On both stores:
 
 - [ ] The page exists at `animark-org.animark-vscode` and shows version **0.3.0**.
-- [ ] Display name *AniMark*, the new icon, categories, and the publisher name `animark-org`.
+- [ ] Display name *Animark*, the new icon, categories, and the publisher name `animark-org`.
 - [ ] README renders, both Paper screenshots load (they are loaded from `raw.githubusercontent.com` on `main`, so they appear once the 0.3.0 changes are pushed to `main`), and the *Simplified Chinese* anchor works.
 - [ ] CHANGELOG tab shows the 0.3.0 entry, including the *Security* section.
 - [ ] License (MIT), repository and issue links open.

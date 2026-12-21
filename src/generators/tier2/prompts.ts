@@ -96,7 +96,7 @@ export function buildPrompt(spec: AiSpec, context: string, targetName: string, s
   const clean = normalizeSkeleton(skeleton);
   const support = semanticSupportLine(spec.id, caps);
   return [
-    `You generate AniMark DSL diagrams. Produce a "${spec.header}" diagram for: ${targetName}.`,
+    `You generate Animark DSL diagrams. Produce a "${spec.header}" diagram for: ${targetName}.`,
     "",
     "TASK:",
     spec.task,
@@ -129,7 +129,7 @@ export function buildPrompt(spec: AiSpec, context: string, targetName: string, s
 
 export function buildRepairPrompt(previousDsl: string, errors: Array<{ line?: number; message: string }>): string {
   return [
-    "The AniMark DSL you produced failed validation. Fix every error and return the full corrected DSL in one ```animark fenced block, with no commentary.",
+    "The Animark DSL you produced failed validation. Fix every error and return the full corrected DSL in one ```animark fenced block, with no commentary.",
     "",
     "ERRORS:",
     ...errors.map((e) => `- ${e.line ? `line ${e.line}: ` : ""}${e.message}`),

@@ -196,7 +196,7 @@ describe("AI generation, validation and self-repair", () => {
     // tracing 在没有 trace JSON 时走 AI
     const out = await runGenerator(id, input, { validate: headlessValidate, llm: deps(async () => "```animark\n" + good(id) + "```") });
     expect(out.via).toBe("ai");
-    expect(out.text).toMatch(/\n\/\/ AniMark/);
+    expect(out.text).toMatch(/\n\/\/ Animark/);
     await expectValid(out.text);
   });
 

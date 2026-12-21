@@ -49,7 +49,7 @@
 
 ### Changed
 
-- The extension is now a thin client of the AniMark service (`animark.apiUrl`). Rendering, validation and linting no longer run inside the extension, and the package shrank accordingly. Diagram text is sent to the configured endpoint.
+- The extension is now a thin client of the Animark service (`animark.apiUrl`). Rendering, validation and linting no longer run inside the extension, and the package shrank accordingly. Diagram text is sent to the configured endpoint.
 - The preview shows a static SVG. Particle animation, play / replay, click-to-source and cursor highlighting were removed; use **Open in Web Studio** for the interactive view.
 - Commands are listed under the `Animark` category. The two export commands were merged into **Export SVG / PNG**.
 

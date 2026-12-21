@@ -26,7 +26,7 @@ export interface RunDeps {
  * 在图表头声明之后插入来源与告警注释: 部分图表的路由嗅探要求首个有效行就是图表头, 因此注释不能放在文件最前面。
  */
 export function withHeader(dsl: string, id: GeneratorId, targetName: string, via: string, notes: string[]): string {
-  const comments = [`// AniMark · ${id} diagram generated from "${targetName.replace(/[\r\n]/g, " ")}" (${via})`, ...notes.map((n) => `// ! ${n.replace(/[\r\n]+/g, " ")}`)];
+  const comments = [`// Animark · ${id} diagram generated from "${targetName.replace(/[\r\n]/g, " ")}" (${via})`, ...notes.map((n) => `// ! ${n.replace(/[\r\n]+/g, " ")}`)];
   const lines = dsl.trimStart().split("\n");
   const headerAt = Math.max(0, lines.findIndex((l) => l.trim() !== "" && !l.trim().startsWith("//") && !l.trim().startsWith("%%")));
   return [...lines.slice(0, headerAt + 1), ...comments, ...lines.slice(headerAt + 1)].join("\n");
