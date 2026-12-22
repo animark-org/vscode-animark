@@ -6,11 +6,21 @@ Write diagrams as text in `.animark` / `.amk` files or Markdown, preview them be
 
 > **Network use.** This extension is a thin client. Diagrams are rendered, validated and linted by the Animark service, so their text is sent over HTTPS to `animark.apiUrl` (default `https://www.animark.org/api/mcp`). This happens when you preview, export or lint, and automatically for open `.animark` files and `animark` Markdown blocks while diagnostics are enabled. Use a private endpoint, or set `animark.diagnostics.enabled` to `false`, if that is not acceptable for your content.
 
-![Animark preview, Paper Light theme](https://raw.githubusercontent.com/animark-org/vscode-animark/main/docs/screenshots/readme/preview-paper-light.png)
+![Checkout request trace, Paper Light theme](https://raw.githubusercontent.com/animark-org/vscode-animark/main/docs/screenshots/readme/preview-paper-light.png)
 
-![Animark preview, Paper Dark theme](https://raw.githubusercontent.com/animark-org/vscode-animark/main/docs/screenshots/readme/preview-paper-dark.png)
+![Checkout request trace, Paper Dark theme](https://raw.githubusercontent.com/animark-org/vscode-animark/main/docs/screenshots/readme/preview-paper-dark.png)
 
-*The preview renders with the Paper theme, light and dark, the same as the web Studio. The diagram is [`sample.animark`](docs/screenshots/readme/sample.animark).* Full documentation: [animark.org/docs](https://www.animark.org/docs), and [this extension's page](https://www.animark.org/docs/integrations/vscode-extension).
+*The same diagram in the Paper theme, light and dark, which the preview shares with the web Studio. Its source is [`sample.animark`](docs/screenshots/readme/sample.animark).* Full documentation: [animark.org/docs](https://www.animark.org/docs), and [this extension's page](https://www.animark.org/docs/integrations/vscode-extension).
+
+## Install
+
+In VS Code, search for `Animark` in the Extensions view, use the [Marketplace page](https://marketplace.visualstudio.com/items?itemName=animark-org.animark-vscode), or run:
+
+```bash
+code --install-extension animark-org.animark-vscode
+```
+
+Editors that do not read the Marketplace (for example Cursor) can install the `.vsix` file attached to the [latest release](https://github.com/animark-org/vscode-animark/releases/latest): run **Extensions: Install from VSIX...** from the Command Palette.
 
 ## Features
 
@@ -140,6 +150,16 @@ Use `npm run watch` while developing. To release, update `version` and `CHANGELO
 用文本编写图表（`.animark` / `.amk` 文件或 Markdown 代码块），在编辑器旁实时预览，并在输入时发现架构问题。支持 VS Code 及兼容编辑器（`^1.85.0`）。文档：[animark.org/docs](https://www.animark.org/docs)，以及[本扩展的文档页](https://www.animark.org/docs/integrations/vscode-extension)。
 
 > **网络使用。** 本扩展是瘦客户端：图表由 Animark 服务渲染、校验和检查，所以图表文本会通过 HTTPS 发送到 `animark.apiUrl`（默认 `https://www.animark.org/api/mcp`）。预览、导出、检查时会发送；诊断开启时，打开的 `.animark` 文件和 Markdown 里的 `animark` 代码块也会自动发送。内容不能外发时，请使用私有端点，或把 `animark.diagnostics.enabled` 设为 `false`。
+
+### 安装
+
+在 VS Code 的扩展视图里搜索 `Animark`，或打开 [Marketplace 页面](https://marketplace.visualstudio.com/items?itemName=animark-org.animark-vscode)，或运行：
+
+```bash
+code --install-extension animark-org.animark-vscode
+```
+
+不读取 Marketplace 的编辑器（如 Cursor）可以下载[最新 Release](https://github.com/animark-org/vscode-animark/releases/latest) 附带的 `.vsix` 文件，在命令面板运行 **Extensions: Install from VSIX...** 安装。
 
 ### 功能
 

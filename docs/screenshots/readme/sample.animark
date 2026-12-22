@@ -1,12 +1,12 @@
-blastradius
-title Checkout outage: blast radius
-zone r0 [Epicentre] { severity: critical }
-zone r1 [Affected] { severity: high }
-zone r2 [Isolated] { severity: isolated }
-fault db_down(fault)[Orders DB down] in r0 { errorRate: 100%, status: fatal }
-service api(service)[Orders API] in r1 { latency: 3000ms, status: degraded }
-barrier breaker(barrier)[Circuit breaker] in r2 { threshold: 50% err, status: tripped }
-service user(service)[User service] in r2 { status: healthy }
-db_down -> api: [connection timeout] { particles: true, cascade: true }
-api -> breaker: [error storm] { particles: true, cascade: true }
-breaker -x user: [isolated]
+tracing
+title Checkout request trace
+description Illustrative timings, not measured data
+
+trace 900ms
+
+span root(gateway)[POST /checkout] [0ms, 900ms] { current: true }
+span auth(auth-svc)[Verify token] [10ms, 60ms] parent: root
+span cart(order-svc)[Create order] [80ms, 300ms] parent: root
+span stock(inventory-svc)[Reserve stock] [100ms, 180ms] parent: cart
+span pay(payment-svc)[Charge card] [400ms, 450ms] parent: root { critical: true, status: slow, tag: Slow }
+span event(message-bus)[Emit order event] [860ms, 30ms] parent: root
