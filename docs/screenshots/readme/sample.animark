@@ -1,18 +1,12 @@
-state
-title Order state machine
+tracing
+title Checkout request trace
+description Illustrative timings, not measured data
 
-node created : Created
-node paid : Paid { current: true }
-node shipped : Shipped
-node delivered : Delivered
-node refunding : Refunding
-node cancelled : Cancelled
-node refunded : Refunded
+trace 900ms
 
-created -> paid : Payment received { particles: true }
-paid -> shipped : Parcel handed over { particles: true }
-shipped -> delivered : Signed for { particles: true }
-created -> cancelled : 30 min timeout { style: dotted }
-paid -> refunding : Refund before shipping { style: dashed }
-shipped -> refunding : Return { style: dashed }
-refunding -> refunded : Money returned
+span root(gateway)[POST /checkout] [0ms, 900ms] { current: true }
+span auth(auth-svc)[Verify token] [10ms, 60ms] parent: root
+span cart(order-svc)[Create order] [80ms, 300ms] parent: root
+span stock(inventory-svc)[Reserve stock] [100ms, 180ms] parent: cart
+span pay(payment-svc)[Charge card] [400ms, 450ms] parent: root { critical: true, status: slow, tag: Slow }
+span event(message-bus)[Emit order event] [860ms, 30ms] parent: root
