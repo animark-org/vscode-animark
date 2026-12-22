@@ -1,12 +1,18 @@
-blastradius
-title Checkout outage: blast radius
-zone r0 [Epicentre] { severity: critical }
-zone r1 [Affected] { severity: high }
-zone r2 [Isolated] { severity: isolated }
-fault db_down(fault)[Orders DB down] in r0 { errorRate: 100%, status: fatal }
-service api(service)[Orders API] in r1 { latency: 3000ms, status: degraded }
-barrier breaker(barrier)[Circuit breaker] in r2 { threshold: 50% err, status: tripped }
-service user(service)[User service] in r2 { status: healthy }
-db_down -> api: [connection timeout] { particles: true, cascade: true }
-api -> breaker: [error storm] { particles: true, cascade: true }
-breaker -x user: [isolated]
+state
+title Order state machine
+
+node created : Created
+node paid : Paid { current: true }
+node shipped : Shipped
+node delivered : Delivered
+node refunding : Refunding
+node cancelled : Cancelled
+node refunded : Refunded
+
+created -> paid : Payment received { particles: true }
+paid -> shipped : Parcel handed over { particles: true }
+shipped -> delivered : Signed for { particles: true }
+created -> cancelled : 30 min timeout { style: dotted }
+paid -> refunding : Refund before shipping { style: dashed }
+shipped -> refunding : Return { style: dashed }
+refunding -> refunded : Money returned
