@@ -1,6 +1,8 @@
 // VS Code 胶水层: 右键命令 → 扫描 → QuickPick (推荐置顶) → 生成 → 落盘 → 打开并预览。
 import * as vscode from "vscode";
 import type { AnimarkClient } from "../api/client";
+import { isUnauthorized } from "../api/errors";
+import { authNotice } from "../auth-ui";
 import { currentCapabilities } from "../capabilities";
 import { promises as fsp } from "node:fs";
 import path from "node:path";
@@ -105,12 +107,19 @@ export async function generateFromSelection(client: AnimarkClient, keys: KeyStor
   const targetName = targetNameOf(selected);
   const cfg = vscode.workspace.getConfiguration("animark");
   const input = { scan, targetName };
+  /** 校验被 401 拒绝: 文件照常生成 (注明未经校验), 之后给出与其他路径一致的提示 */
+  let rejected: string | undefined;
   try {
     const out = await vscode.window.withProgress({ location: vscode.ProgressLocation.Notification, title: `Animark: generating ${pick.label}…` }, () =>
       runGenerator(pick.gid!, input, {
         validate: async (dsl) => {
-          const v = await client.validate(dsl, { style: vscode.workspace.getConfiguration("animark").get<boolean>("diagnostics.style", true) });
-          return { errors: v.errors, warnings: v.warnings ?? [] };
+          try {
+            const v = await client.validate(dsl, { style: vscode.workspace.getConfiguration("animark").get<boolean>("diagnostics.style", true) });
+            return { errors: v.errors, warnings: v.warnings ?? [] };
+          } catch (e) {
+            if (isUnauthorized(e)) rejected = e.message;
+            throw e;
+          }
         },
         skeleton: async (id) => currentCapabilities().byId.get(id)?.skeleton ?? "",
         llm: { hostComplete, config: { endpoint: cfg.get<string>("ai.endpoint"), apiKey: keys.get("ai"), model: cfg.get<string>("ai.model") } },
@@ -121,7 +130,8 @@ export async function generateFromSelection(client: AnimarkClient, keys: KeyStor
     const doc = await vscode.workspace.openTextDocument(vscode.Uri.file(file));
     await vscode.window.showTextDocument(doc, { viewColumn: vscode.ViewColumn.One });
     await vscode.commands.executeCommand("animark.openPreviewSide");
-    if (out.notes.length) void vscode.window.showInformationMessage(`Animark: ${out.notes[0]}`);
+    if (rejected) authNotice.now(rejected);
+    else if (out.notes.length) void vscode.window.showInformationMessage(`Animark: ${out.notes[0]}`);
   } catch (e) {
     if (e instanceof NoModelAvailableError) {
       const spec = "Copy Structured Prompt & Context to Clipboard";

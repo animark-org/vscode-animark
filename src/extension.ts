@@ -24,7 +24,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     registerCompletion(),
     registerHover(),
     registerDiagnostics(client, onDataChanged),
-    registerKeyCommands(keys),
+    registerKeyCommands(keys, client),
     vscode.commands.registerCommand("animark.openPreviewSide", () => preview.openForActiveEditor()),
     vscode.commands.registerCommand("animark.previewBlock", (uri: vscode.Uri, blockIndex: number) => preview.openBlock(uri, blockIndex)),
     vscode.commands.registerCommand("animark.export", () => preview.export()),

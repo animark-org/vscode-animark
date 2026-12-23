@@ -9,7 +9,7 @@ button:focus-visible, .wrapper:focus-visible { outline: 1px solid var(--vscode-f
 #btn-studio { color: var(--vscode-button-foreground); background: var(--vscode-button-background); }
 #btn-studio:hover { background: var(--vscode-button-hoverBackground); }
 .zoom-label { min-width: 3.2em; text-align: center; color: var(--vscode-descriptionForeground); font-variant-numeric: tabular-nums; }
-.diag { padding: 4px 12px; font-size: 12px; color: var(--vscode-editorWarning-foreground, #cca700); background: var(--vscode-inputValidation-warningBackground, transparent); border-bottom: 1px solid var(--vscode-inputValidation-warningBorder, transparent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.diag { padding: 4px 12px; font-size: 12px; color: var(--vscode-editorWarning-foreground, #cca700); background: var(--vscode-inputValidation-warningBackground, transparent); border-bottom: 1px solid var(--vscode-inputValidation-warningBorder, transparent); overflow-wrap: anywhere; }
 .diag.clickable { cursor: pointer; }
 .diag.clickable:hover { text-decoration: underline; }
 .status { padding: 6px 12px; font-size: 12px; color: var(--vscode-descriptionForeground); }

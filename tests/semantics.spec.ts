@@ -107,7 +107,10 @@ describe("hover docs for semantic keys", () => {
     expect(d).toContain("`flowchart` supports particles on connectors");
   });
   it("particles: says so when the type does not draw them or flows by itself", () => {
-    expect(semanticKeyDoc("particles", type("sequence"))).toContain("does **not** draw particles");
+    expect(semanticKeyDoc("particles", type("gantt"))).toContain("does **not** draw particles");
+    const sequence = semanticKeyDoc("particles", type("sequence"));
+    expect(sequence).toContain("play their messages in order by themselves: you do not need to write `particles`");
+    expect(sequence).not.toContain("Only connectors that carry it flow");
     expect(semanticKeyDoc("particles", type("tracing"))).toContain("animates its critical path by itself");
   });
   it("the limit follows the service, not a constant", () => {

@@ -1,6 +1,7 @@
 // Animark 远端服务的无状态客户端: 一次工具调用 = 一次 JSON-RPC `tools/call` POST。解析与渲染全部在服务端完成。
+import { classifyQuota, serverNote, unauthorizedMessage, withServerNote, type KeyCheck } from "./auth";
 import { resolveServiceConfig, type ServiceConfig } from "./config";
-import { RemoteError } from "./errors";
+import { isUnauthorized, RemoteError } from "./errors";
 
 export const MAX_DSL_CHARS = 100_000;
 const TIMEOUT_MS = 20_000;
@@ -65,6 +66,10 @@ export interface RpcRequest {
 }
 
 export function buildRpcRequest(config: ServiceConfig, id: number, tool: string, args: Record<string, unknown>): RpcRequest {
+  return rpcRequest(config, id, "tools/call", { name: tool, arguments: args });
+}
+
+function rpcRequest(config: ServiceConfig, id: number, method: string, params?: Record<string, unknown>): RpcRequest {
   const headers: Record<string, string> = {
     Accept: "application/json, text/event-stream",
     "Content-Type": "application/json",
@@ -73,7 +78,7 @@ export function buildRpcRequest(config: ServiceConfig, id: number, tool: string,
   if (config.apiKey) headers.Authorization = `Bearer ${config.apiKey}`;
   return {
     url: config.apiUrl,
-    init: { method: "POST", headers, redirect: "error", body: JSON.stringify({ jsonrpc: "2.0", id, method: "tools/call", params: { name: tool, arguments: args } }) },
+    init: { method: "POST", headers, redirect: "error", body: JSON.stringify({ jsonrpc: "2.0", id, method, ...(params ? { params } : {}) }) },
   };
 }
 
@@ -115,7 +120,50 @@ export class AnimarkClient {
     private readonly now: () => number = Date.now,
     /** 返回要请求的画布语言; 缺省则不发 locale */
     private readonly locale: () => RenderLocale | undefined = () => undefined,
+    /** 任何请求收到 401 时调用 (包括结果被静默丢弃的能力数据请求) */
+    private readonly onUnauthorized: (message: string) => void = () => {},
   ) {}
+
+  /** 发一次 tools/list, 从状态码与 RateLimit-Limit 判断令牌; 不走缓存与冷却, 也不触发 onUnauthorized (调用方自己展示结果) */
+  async checkKey(): Promise<KeyCheck> {
+    const config = resolveServiceConfig(this.settings());
+    const id = this.nextId++;
+    const { res, text } = await this.post(config, rpcRequest(config, id, "tools/list"));
+    if (res.status === 401 && !text.includes("SSO_REQUIRED")) return { outcome: "invalid", message: unauthorizedMessage(config, text, this.locale()) };
+    const limit = res.headers.get("ratelimit-limit");
+    // 429 带额度头时照样能判断令牌
+    if (!(res.status === 429 && limit !== null)) {
+      this.refuse(config, res, text);
+      const rpc = rpcMessage(text, res.headers.get("content-type") ?? "", id) as { result?: unknown } | null;
+      if (!rpc?.result) throw new RemoteError("bad-response", "The endpoint did not return an MCP tool list.");
+    }
+    return classifyQuota(config, limit, res.status === 429);
+  }
+
+  private async post(config: ServiceConfig, request: RpcRequest): Promise<{ res: Response; text: string }> {
+    try {
+      const res = await this.fetchImpl(request.url, { ...request.init, signal: AbortSignal.timeout(TIMEOUT_MS) });
+      return { res, text: await res.text() };
+    } catch (e) {
+      const cause = (e as { cause?: { code?: string } }).cause?.code ?? (e instanceof Error ? e.message : String(e));
+      throw new RemoteError("network", `Cannot reach ${config.apiUrl} (${cause}).`);
+    }
+  }
+
+  /** 非 2xx 响应 → RemoteError */
+  private refuse(config: ServiceConfig, res: Response, text: string): void {
+    if (res.status === 429) {
+      const seconds = Number(res.headers.get("retry-after"));
+      const ms = seconds > 0 ? seconds * 1000 : DEFAULT_RETRY_AFTER_MS;
+      this.cooldown.set(config.apiUrl, this.now() + ms);
+      throw new RemoteError("rate-limit", `Rate limited by the Animark service; retrying in ${Math.ceil(ms / 1000)}s.`, ms);
+    }
+    // the code may arrive as a JSON field, inside a JSON-RPC error or as plain text from a gateway
+    if ((res.status === 401 || res.status === 403) && text.includes("SSO_REQUIRED")) throw new RemoteError("auth", SSO_REQUIRED_MESSAGE, undefined, false, res.status === 401 ? 401 : 403);
+    if (res.status === 401) throw new RemoteError("auth", unauthorizedMessage(config, text, this.locale()), undefined, false, 401);
+    if (res.status === 403) throw new RemoteError("auth", withServerNote("The service rejected the request (HTTP 403). Run “Animark: Set API Key” to update it.", serverNote(text), "en"), undefined, false, 403);
+    if (!res.ok) throw new RemoteError("server", `The Animark service returned HTTP ${res.status}.`);
+  }
 
   /** 该端点是否已知不支持 locale */
   localeUnsupported(): boolean {
@@ -246,26 +294,13 @@ export class AnimarkClient {
   private async send(config: ServiceConfig, tool: string, args: Record<string, unknown>): Promise<Record<string, unknown>> {
     if (typeof args.dsl === "string" && args.dsl.length > MAX_DSL_CHARS) throw new RemoteError("config", `The diagram exceeds ${MAX_DSL_CHARS} characters.`);
     const id = this.nextId++;
-    const { url, init } = buildRpcRequest(config, id, tool, args);
-    let res: Response;
-    let text: string;
+    const { res, text } = await this.post(config, buildRpcRequest(config, id, tool, args));
     try {
-      res = await this.fetchImpl(url, { ...init, signal: AbortSignal.timeout(TIMEOUT_MS) });
-      text = await res.text();
+      this.refuse(config, res, text);
     } catch (e) {
-      const cause = (e as { cause?: { code?: string } }).cause?.code ?? (e instanceof Error ? e.message : String(e));
-      throw new RemoteError("network", `Cannot reach ${config.apiUrl} (${cause}).`);
+      if (isUnauthorized(e)) this.onUnauthorized(e.message);
+      throw e;
     }
-    if (res.status === 429) {
-      const seconds = Number(res.headers.get("retry-after"));
-      const ms = seconds > 0 ? seconds * 1000 : DEFAULT_RETRY_AFTER_MS;
-      this.cooldown.set(config.apiUrl, this.now() + ms);
-      throw new RemoteError("rate-limit", `Rate limited by the Animark service; retrying in ${Math.ceil(ms / 1000)}s.`, ms);
-    }
-    // the code may arrive as a JSON field, inside a JSON-RPC error or as plain text from a gateway
-    if (res.status === 403 && text.includes("SSO_REQUIRED")) throw new RemoteError("auth", SSO_REQUIRED_MESSAGE);
-    if (res.status === 401 || res.status === 403) throw new RemoteError("auth", `The service rejected the request (HTTP ${res.status}). Run “Animark: Set API Key” to update it.`);
-    if (!res.ok) throw new RemoteError("server", `The Animark service returned HTTP ${res.status}.`);
     const rpc = rpcMessage(text, res.headers.get("content-type") ?? "", id) as
       | { result?: { structuredContent?: Record<string, unknown>; isError?: boolean }; error?: { code?: number; message?: string } }
       | null;

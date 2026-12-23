@@ -51,11 +51,11 @@
       "patterns": [
         {
           "name": "comment.line.double-slash.animark",
-          "match": "//.*$"
+          "match": "(?<![^\\s])//.*$"
         },
         {
           "name": "comment.line.percentage.animark",
-          "match": "^\\s*%%.*$"
+          "match": "(?<![^\\s])%%.*$"
         }
       ]
     },
@@ -117,7 +117,7 @@
         },
         {
           "name": "keyword.operator.arrow.animark",
-          "match": "<?(?:--+>|==+>|-\\.+->|\\.\\.+>|->|=>|-->|\\+>)|<-+|--"
+          "match": "-+>>[+-]?|-+>[+-](?=\\s)|-{1,2}\\)(?=\\s|$)|<?(?:--+>|==+>|-\\.+->|\\.\\.+>|->|=>|-->|\\+>)|<-+|--"
         }
       ]
     },

@@ -1,7 +1,8 @@
 import * as vscode from "vscode";
 import { analyzeDsl, isLintable } from "./analyze";
 import type { AnimarkClient } from "./api/client";
-import { RemoteError } from "./api/errors";
+import { isUnauthorized, RemoteError } from "./api/errors";
+import { authNotice } from "./auth-ui";
 import type { DiagnosticSpec } from "./diagnostics-map";
 import { extractDslBlocks } from "./dsl-blocks";
 import { affectsService } from "./service";
@@ -102,7 +103,8 @@ export function registerDiagnostics(client: AnimarkClient, onKeysChanged?: (fn: 
     try {
       await vscode.window.withProgress({ location: vscode.ProgressLocation.Window, title: "Animark: linting…" }, () => check(doc, true));
     } catch (e) {
-      void vscode.window.showErrorMessage(`Animark: ${e instanceof Error ? e.message : String(e)}`);
+      if (isUnauthorized(e)) authNotice.now(e.message);
+      else void vscode.window.showErrorMessage(`Animark: ${e instanceof Error ? e.message : String(e)}`);
       return;
     }
     const found = collection.get(doc.uri)?.length ?? 0;

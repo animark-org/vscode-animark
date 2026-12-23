@@ -2,7 +2,7 @@
   "source": {
     "repo": "animark-web",
     "ref": "origin/main",
-    "commit": "4d63b09b3244a976f7242d2144eaebb7187cb032"
+    "commit": "a8027a3f8c254b81f51a213848e40615b9007da8"
   },
   "schemaVersion": 1,
   "count": 40,
@@ -51,7 +51,7 @@
         "current": "n",
         "critical": "n",
         "particles": false,
-        "autoFlow": false
+        "autoFlow": true
       },
       "statusValues": {
         "kind": "generic",
@@ -826,8 +826,8 @@
     {
       "id": "timeline",
       "label": "Timeline",
-      "useCase": "演化时间线 / 里程碑路线图 (兼容 Mermaid timeline): 技术路线图、架构演进史与重大版本里程碑, section 阶段区间自动包裹, 事件卡片沿水平主轴上下交替错峰, 支持重点里程碑 (isCrit) 与当前演化态呼吸光环 (isActive)",
-      "skeleton": "timeline\ntitle 示例路线图\n\nsection 阶段一\n    2024 : 项目启动 : 原型验证\nsection 阶段二\n    2025 : 正式发布 { isCrit: true }\n    2026 : 规模化推广 { isActive: true }",
+      "useCase": "演化时间线 / 里程碑路线图 (兼容 Mermaid timeline): 技术路线图、架构演进史与重大版本里程碑, section 阶段区间自动包裹, 事件卡片沿水平主轴上下交替错峰, 支持重点里程碑 (critical) 与当前演化态呼吸光环 (current)",
+      "skeleton": "timeline\ntitle 示例路线图\n\nsection 阶段一\n    2024 : 项目启动 : 原型验证\nsection 阶段二\n    2025 : 正式发布 { critical: true }\n    2026 : 规模化推广 { current: true }",
       "aliases": [
         "timeline"
       ],

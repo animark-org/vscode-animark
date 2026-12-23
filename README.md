@@ -20,7 +20,7 @@ In VS Code, search for `Animark` in the Extensions view, use the [Marketplace pa
 code --install-extension animark-org.animark-vscode
 ```
 
-Editors that do not read the Marketplace (for example Cursor) can install the `.vsix` file attached to the [latest release](https://github.com/animark-org/vscode-animark/releases/latest): run **Extensions: Install from VSIX...** from the Command Palette.
+In Cursor, search for `Animark` in the Extensions panel (it is served from Open VSX). If it does not show up, download the `.vsix` attached to the [latest release](https://github.com/animark-org/vscode-animark/releases/latest) and run **Extensions: Install from VSIX...** from the Command Palette.
 
 ## Features
 
@@ -44,6 +44,7 @@ Editors that do not read the Marketplace (for example Cursor) can install the `.
 | `Animark: Set API Key` | Store the service token in VS Code's secret storage |
 | `Animark: Set AI API Key` | Store the key for `animark.ai.endpoint` in secret storage |
 | `Animark: Clear API Keys` | Remove both keys (and any plain-text copy left in settings) |
+| `Animark: Check API Key` | Say whether the service accepts your token and what its request limit is |
 | `Animark: Generate Diagram from Selection...` | Build a diagram from files or folders |
 
 ## Settings
@@ -159,7 +160,7 @@ Use `npm run watch` while developing. To release, update `version` and `CHANGELO
 code --install-extension animark-org.animark-vscode
 ```
 
-不读取 Marketplace 的编辑器（如 Cursor）可以下载[最新 Release](https://github.com/animark-org/vscode-animark/releases/latest) 附带的 `.vsix` 文件，在命令面板运行 **Extensions: Install from VSIX...** 安装。
+在 Cursor 里，打开扩展面板搜索 `Animark`（来自 Open VSX）。搜不到时，下载[最新 Release](https://github.com/animark-org/vscode-animark/releases/latest) 附带的 `.vsix` 文件，在命令面板运行 **Extensions: Install from VSIX...** 安装。
 
 ### 功能
 
@@ -184,6 +185,7 @@ code --install-extension animark-org.animark-vscode
 | `Animark: Set API Key` | 把服务令牌存入 VS Code 的密钥存储 |
 | `Animark: Set AI API Key` | 把 `animark.ai.endpoint` 的密钥存入密钥存储 |
 | `Animark: Clear API Keys` | 清除两个密钥（以及 settings 里残留的明文） |
+| `Animark: Check API Key` | 查看服务是否认可你的令牌，以及当前的请求额度 |
 | `Animark: Generate Diagram from Selection...` | 从文件或文件夹生成图表 |
 
 ### 设置

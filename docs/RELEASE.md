@@ -1,6 +1,10 @@
-# First release checklist (v0.3.0)
+# Release checklist
 
-Do these in order. Steps 1 to 3 are one-time setup; step 4 onwards is the release itself and repeats for later versions (from step 5 only).
+Pushing a `v*` tag that matches `package.json` runs `.github/workflows/release.yml`: it checks and packages, then creates the GitHub release and publishes to the VS Code Marketplace and Open VSX.
+
+**The run waits for approval only if the `release` environment has required reviewers (step 3). Without them, pushing the tag publishes immediately.** Comments in the workflow that mention approval assume that setting.
+
+Steps 1 to 3 are one-time setup. For each release, do steps 4 to 6 (with the new version number).
 
 The extension ID is `animark-org.animark-vscode` (`publisher` + `name` in `package.json`). **It cannot be changed after the first publish**, on either store. `tests/package-identity.spec.ts` and `scripts/check-release.mjs` fail if either value changes.
 
@@ -34,6 +38,8 @@ Nothing here stores a registry token in GitHub. Both stores use trusted publishi
 5. Fix the trust policy before the next version so 0.3.1 goes through the workflow.
 
 ## 2. Open VSX: namespace and trusted publisher
+
+The trusted publisher must be registered, or `publish-ovsx` fails with *No trusted publisher matches the presented token* (the v0.3.1 run did).
 
 Open VSX supports trusted publishing too (`open-vsx.org/api/version` reports a `trustedPublishingAudience`, and `ovsx` 1.5 has `--trusted-publishing`), so `OVSX_PAT` is not used.
 
@@ -75,48 +81,49 @@ In `animark-org/vscode-animark`: **Settings > Environments > New environment**, 
 
 Optional but worthwhile: a tag ruleset on `v*` (Settings > Rules) so only maintainers can create or move release tags.
 
-All three jobs after packaging (`github-release`, `publish-vscode`, `publish-ovsx`) run in the environment, so nothing is created or uploaded until you approve; the GitHub release does not depend on either store succeeding.
+All three jobs after packaging (`github-release`, `publish-vscode`, `publish-ovsx`) run in the environment. With required reviewers, nothing is created or uploaded until one of them approves; with no protection rules, all three start as soon as `package` succeeds. The GitHub release does not depend on either store succeeding.
 
 ## 4. Before tagging
 
-On `main` with the 14d PR merged:
+With the version PR (`package.json`, lock file, `## <version>` in `CHANGELOG.md`) merged into `main`:
 
 ```bash
-git switch main && git pull
+git switch main && git pull --ff-only
 npm ci
 npm run typecheck && npm test
+npm run check-capabilities:live
 npx vsce package
-node scripts/check-release.mjs --tag v0.3.0
-node scripts/check-release.mjs --vsix animark-vscode-0.3.0.vsix
+node scripts/check-release.mjs --tag v0.3.2
+node scripts/check-release.mjs --vsix animark-vscode-0.3.2.vsix
 ```
 
-Also try the `.vsix` in a clean VS Code profile (`code --profile-temp --install-extension animark-vscode-0.3.0.vsix`): open a `.animark` file, preview, and run **Animark: Set API Key**. To test the key migration, install the old `animark-vscode-0.2.0.vsix`, put a value in `animark.apiKey`, then upgrade.
+`check-capabilities:live` compares the bundled snapshot with the live service; if it fails, run `npm run sync-capabilities`. Also try the `.vsix` in a clean profile: open a `.animark` file, preview, and run **Animark: Check API Key**.
 
 ## 5. Tag and release
 
 ```bash
-git tag -a v0.3.0 -m "Animark for VS Code 0.3.0"
-git push origin v0.3.0
+git tag -a v0.3.2 -m "Animark for VS Code 0.3.2"
+git push origin v0.3.2
 ```
 
 Then, in the Actions tab, open the run:
 
-1. `package` runs the checks and builds `animark-vscode-0.3.0.vsix`.
-2. `github-release`, `publish-vscode` and `publish-ovsx` stop at *Waiting for review*. Approve them (together or one at a time).
-3. If one store fails, fix the cause and use **Re-run failed jobs**; the other is not affected. A version number can be published only once per store, so a failure after upload means the next fix is `0.3.1`.
+1. `package` runs the checks and builds the `.vsix`.
+2. If the environment has required reviewers, `github-release`, `publish-vscode` and `publish-ovsx` stop at *Waiting for review*: approve them. Otherwise they run at once.
+3. If one store fails, fix the cause and use **Re-run failed jobs**; the other is not affected. A version number can be published only once per store, so a problem found after upload needs a new version.
 
 ## 6. Check after publishing
 
 On both stores:
 
-- [ ] The page exists at `animark-org.animark-vscode` and shows version **0.3.0**.
+- [ ] The page exists at `animark-org.animark-vscode` and shows the new version.
 - [ ] Display name *Animark*, the new icon, categories, and the publisher name `animark-org`.
 - [ ] README renders, both Paper screenshots load (they are loaded from `raw.githubusercontent.com` on `main`, so they appear once the 0.3.0 changes are pushed to `main`), and the *Simplified Chinese* anchor works.
-- [ ] CHANGELOG tab shows the 0.3.0 entry, including the *Security* section.
+- [ ] CHANGELOG tab shows the entry for the new version.
 - [ ] License (MIT), repository and issue links open.
 - [ ] Marketplace: install from the Extensions view in a clean profile, preview a diagram, run **Set API Key**.
 - [ ] Open VSX: install in an editor that uses it (VSCodium or Cursor), same check.
-- [ ] The GitHub release has `animark-vscode-0.3.0.vsix`, and its checksum matches what you tested in step 4.
+- [ ] The GitHub release has the `.vsix`, and its checksum matches what you tested in step 4.
 
 ## 7. After the release
 

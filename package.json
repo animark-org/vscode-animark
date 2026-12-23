@@ -2,7 +2,7 @@
   "name": "animark-vscode",
   "displayName": "Animark",
   "description": "Preview, lint and export Animark diagrams-as-code (40 types) in VS Code and Cursor: syntax highlighting, snippets, live side preview, architecture diagnostics.",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "publisher": "animark-org",
   "license": "MIT",
   "icon": "media/icon.png",
@@ -64,7 +64,10 @@
       {
         "language": "animark",
         "scopeName": "source.animark",
-        "path": "./syntaxes/animark.tmLanguage.json"
+        "path": "./syntaxes/animark.tmLanguage.json",
+        "unbalancedBracketScopes": [
+          "keyword.operator.arrow.animark"
+        ]
       },
       {
         "scopeName": "markdown.animark.codeblock",
@@ -74,7 +77,10 @@
         ],
         "embeddedLanguages": {
           "meta.embedded.block.animark": "animark"
-        }
+        },
+        "unbalancedBracketScopes": [
+          "keyword.operator.arrow.animark"
+        ]
       }
     ],
     "snippets": [
@@ -123,6 +129,11 @@
       {
         "command": "animark.setAiApiKey",
         "title": "Set AI API Key",
+        "category": "Animark"
+      },
+      {
+        "command": "animark.checkApiKey",
+        "title": "Check API Key",
         "category": "Animark"
       },
       {
@@ -245,7 +256,8 @@
     "publish:vscode": "vsce publish",
     "publish:ovsx": "ovsx publish",
     "sync-capabilities": "node scripts/sync-capabilities.mjs",
-    "check-capabilities": "node scripts/sync-capabilities.mjs --check"
+    "check-capabilities": "node scripts/sync-capabilities.mjs --check",
+    "check-capabilities:live": "ANIMARK_LIVE_CHECK=1 vitest run tests/capabilities-live.spec.ts"
   },
   "galleryBanner": {
     "color": "#0f172a",
