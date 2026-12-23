@@ -17,8 +17,8 @@ describe("key commands and deprecated settings", () => {
   it("registers them at activation and wires the secret store into the client", () => {
     const ext = readFileSync(path.join(root, "src/extension.ts"), "utf8");
     const keys = readFileSync(path.join(root, "src/key-commands.ts"), "utf8");
-    for (const id of ["animark.setApiKey", "animark.setAiApiKey", "animark.clearApiKeys"]) expect(keys).toContain(`"${id}"`);
-    expect(ext).toContain("registerKeyCommands(keys)");
+    for (const id of ["animark.setApiKey", "animark.setAiApiKey", "animark.clearApiKeys", "animark.checkApiKey"]) expect(keys).toContain(`"${id}"`);
+    expect(ext).toContain("registerKeyCommands(keys, client)");
     expect(ext).toContain("createClient(keys)");
     expect(readFileSync(path.join(root, "src/service.ts"), "utf8")).not.toMatch(/get<string>\("apiKey"\)/);
   });

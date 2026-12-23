@@ -1,10 +1,24 @@
 # Changelog
 
-## Unreleased
+## 0.3.2
+
+### Added
+
+- **Animark: Check API Key**: one `tools/list` request, then a notification (English or Chinese) saying whether the token is valid and its requests-per-minute limit, rejected (HTTP 401), not set (anonymous limit), or that the endpoint reports no quota.
 
 ### Changed
 
+- A rejected token (HTTP 401) now says it is invalid, expired or revoked, where to create a new one, and keeps the server's explanation; one notification per session offers **Set API Key**. Preview, diagnostics, lint, export, generators and the capability fetch use the same message.
+- The preview banner wraps instead of cutting a long message off.
+- Hovering `particles` in a sequence diagram says its messages play in order by themselves. The bundled capability snapshot was regenerated (sequence `autoFlow`, timeline skeleton).
+- README: in Cursor, install from the Extensions view; the `.vsix` is the fallback. New install section and screenshots of a request trace.
 - 品牌写法统一为 Animark (brand spelling unified to Animark; no remaining `AniMark` in tracked text, see `docs/brand-animark.md`).
+
+### Fixed
+
+- A `%%` comment after code on the same line is highlighted; `//` inside a URL is no longer highlighted as a comment.
+- Sequence arrows `->>`, `-->>`, `-)` and `--)` are highlighted whole; `a -) b` is completed as a connector line.
+- Text in trailing comments no longer produces warnings or completions.
 
 ## 0.3.1
 

@@ -1,7 +1,8 @@
 import { randomBytes } from "node:crypto";
 import * as vscode from "vscode";
 import type { AnimarkClient, RenderResult } from "./api/client";
-import { RemoteError } from "./api/errors";
+import { isUnauthorized, RemoteError } from "./api/errors";
+import { authNotice } from "./auth-ui";
 import { buildCsp } from "./csp";
 import { withCjkFonts } from "./export";
 import { decideRender, type LastGoodState } from "./last-good";
@@ -141,7 +142,8 @@ export class PreviewManager implements vscode.Disposable {
       if (!r.svg) throw new Error(r.errors[0]?.message ?? "the diagram has errors.");
       await this.save(target, "svg", new TextEncoder().encode(withCjkFonts(r.svg)));
     } catch (e) {
-      void vscode.window.showErrorMessage(`Animark: export failed — ${e instanceof Error ? e.message : String(e)}`);
+      if (isUnauthorized(e)) authNotice.now(e.message);
+      else void vscode.window.showErrorMessage(`Animark: export failed — ${e instanceof Error ? e.message : String(e)}`);
     }
   }
 

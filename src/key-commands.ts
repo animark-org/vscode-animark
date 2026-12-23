@@ -1,5 +1,8 @@
 // 密钥相关的 VS Code 胶水: 命令、启动迁移与"删除旧设置"提示。逻辑在 secrets.ts。
 import * as vscode from "vscode";
+import { describeKeyCheck } from "./api/auth";
+import { renderLocaleOf, type AnimarkClient } from "./api/client";
+import { showKeyReport } from "./auth-ui";
 import { KEY_INFO, KeyStore, settingNames, validateKey, type KeyKind, type LegacySettingsLike } from "./secrets";
 
 const legacySettings: LegacySettingsLike = {
@@ -75,10 +78,21 @@ async function clearAll(keys: KeyStore): Promise<void> {
   }
 }
 
-export function registerKeyCommands(keys: KeyStore): vscode.Disposable {
+async function checkKey(client: AnimarkClient): Promise<void> {
+  try {
+    const result = await vscode.window.withProgress({ location: vscode.ProgressLocation.Window, title: "Animark: checking the API key…" }, () => client.checkKey());
+    const report = describeKeyCheck(result, renderLocaleOf(vscode.env.language));
+    await showKeyReport({ ...report, message: `Animark: ${report.message}` });
+  } catch (e) {
+    void vscode.window.showErrorMessage(`Animark: ${e instanceof Error ? e.message : String(e)}`);
+  }
+}
+
+export function registerKeyCommands(keys: KeyStore, client: AnimarkClient): vscode.Disposable {
   return vscode.Disposable.from(
     vscode.commands.registerCommand("animark.setApiKey", () => promptAndStore(keys, "api", "Token sent to the Animark service as “Authorization: Bearer …”. Stored in VS Code's secret storage, not settings.json.")),
     vscode.commands.registerCommand("animark.setAiApiKey", () => promptAndStore(keys, "ai", "Key sent to animark.ai.endpoint by the AI generators. Stored in VS Code's secret storage, not settings.json.")),
     vscode.commands.registerCommand("animark.clearApiKeys", () => clearAll(keys)),
+    vscode.commands.registerCommand("animark.checkApiKey", () => checkKey(client)),
   );
 }

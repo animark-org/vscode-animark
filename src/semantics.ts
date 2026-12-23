@@ -17,16 +17,51 @@ export const FLAG_VALUES = ["true", "false"] as const;
 export type LineKind = "node" | "edge";
 
 /** 连线行: 带箭头 / 断开 / 关系符 (`->` `-->` `-x` `--|>` `||--o<` `..>`) */
-const EDGE_SYNTAX = /->|-x(?=\s)|(?:--|\.\.)[|o<>x*)]|=>/;
+const EDGE_SYNTAX = /->|-\)(?=\s)|-x(?=\s)|(?:--|\.\.)[|o<>x*)]|=>/;
 export const lineKindOf = (head: string): LineKind => (EDGE_SYNTAX.test(head) ? "edge" : "node");
 
 const COMMENT = /^\s*(?:\/\/|%%|')/;
 export const isCommentLine = (line: string): boolean => COMMENT.test(line);
 
+/** 引号只在能开始一段引文的位置生效, `User's data` 里的撇号不算 */
+const opensQuote = (line: string, i: number): boolean => i === 0 || /[\s([{:=|,]/.test(line[i - 1]);
+
+/**
+ * 去掉行尾 `//` 与 `%%` 注释, 规则与服务端 (animark-web strict/lexical.ts) 一致: 前面必须有空白, 且不在引号、`{}`、`[]` 内
+ * (`http://x` 不受影响); 紧跟在 `{` 后面的算注释。只截尾, 前面的列号不变。
+ */
+export function stripTrailingComment(line: string): string {
+  let quote = "";
+  let depth = 0;
+  let previous = "";
+  for (let i = 0; i < line.length; i++) {
+    const c = line[i];
+    const before = previous;
+    if (c !== " " && c !== "\t") previous = c;
+    if (quote) {
+      if (c === quote) quote = "";
+      continue;
+    }
+    if ((c === '"' || c === "'") && opensQuote(line, i)) {
+      quote = c;
+      continue;
+    }
+    if (c === "{" || c === "[") depth++;
+    else if ((c === "}" || c === "]") && depth > 0) depth--;
+    else if (i > 0 && (c === "/" || c === "%") && line[i + 1] === c && (line[i - 1] === " " || line[i - 1] === "\t") && (depth === 0 || before === "{")) {
+      return line.slice(0, i).trimEnd();
+    }
+  }
+  return line;
+}
+
+/** 这段文本 (整行, 或光标前的部分) 是否落进了注释 */
+export const inComment = (text: string): boolean => isCommentLine(text) || stripTrailingComment(text) !== text;
+
 /** `{ ... }` 属性块 (同一行内, 不含嵌套): 返回内容与内容在行内的起点 */
 export function propertyBlocks(line: string): Array<{ body: string; start: number }> {
   if (isCommentLine(line)) return [];
-  return [...line.matchAll(/\{([^{}]*)\}/g)].map((m) => ({ body: m[1], start: (m.index ?? 0) + 1 }));
+  return [...stripTrailingComment(line).matchAll(/\{([^{}]*)\}/g)].map((m) => ({ body: m[1], start: (m.index ?? 0) + 1 }));
 }
 
 export interface Prop {
@@ -86,7 +121,7 @@ export type CompletionContext =
 
 /** 光标前文本 → 补全上下文。必须在未闭合的 `{` 里: `{ cur|` / `{ a: b, cr|` 补键; `status: er|` 补值 */
 export function completionContext(textBefore: string): CompletionContext | undefined {
-  if (isCommentLine(textBefore)) return undefined;
+  if (inComment(textBefore)) return undefined;
   const open = textBefore.lastIndexOf("{");
   if (open < 0 || open < textBefore.lastIndexOf("}")) return undefined;
   const inner = textBefore.slice(open + 1);
@@ -124,9 +159,14 @@ export function semanticKeyDoc(key: SemanticKey, type: TypeCapabilities | undefi
       break;
     case "particles":
       out.push("**`particles: true`** — on a connector: moving dots while the diagram plays. It marks the main path.");
+      if (type?.semantic.autoFlow) {
+        out.push("", type.id === "sequence"
+          ? `${name} diagrams play their messages in order by themselves: you do not need to write \`particles\`.`
+          : `${name} animates its critical path by itself: nothing to write.`);
+        break;
+      }
       out.push("", `Only connectors that carry it flow when the diagram plays. At most **${caps.maxParticleEdges}** connectors per diagram may carry it; more is a warning.`);
       out.push("", !type ? "Support depends on the diagram type."
-        : type.semantic.autoFlow ? `${name} animates its critical path by itself: nothing to write.`
         : type.semantic.particles ? `${name} supports particles on connectors.` : `${name} does **not** draw particles: it is silently ignored.`);
       break;
     case "status": {

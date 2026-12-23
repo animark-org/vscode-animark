@@ -163,7 +163,7 @@ describe("prompts", () => {
   it("states what this diagram type draws, from the capability data", () => {
     const p = buildPrompt(AI_SPECS.blastradius, "", "d");
     expect(p).toContain("In `blastradius` diagrams: `current` on nodes only; `critical` on nodes only; `particles` supported on connectors; `status:` only fatal | degraded | healthy | tripped");
-    expect(buildPrompt(AI_SPECS.sequence, "", "d")).toContain("`particles` NOT drawn (never write it)");
+    expect(buildPrompt(AI_SPECS.sequence, "", "d")).toContain("`particles` flows by itself (nothing to write)");
     expect(buildPrompt(AI_SPECS.tracing, "", "d")).toContain("`particles` flows by itself");
     // a service that raised the limit changes the prompt, nothing is hard-coded
     const bigger = { ...SNAPSHOT, maxParticleEdges: 9 };

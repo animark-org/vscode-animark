@@ -1,7 +1,7 @@
 import * as vscode from "vscode";
 import { currentCapabilities } from "./capabilities";
 import { diagramIdOf, diagramTypes, headerIndex, ROUTING_VALUES, supportsPin } from "./dsl-language";
-import { completionContext, FLAG_VALUES, ROLE_VALUES, semanticKeyDoc, semanticKeysFor, statusValuesFor, STYLE_VALUES, type SemanticKey } from "./semantics";
+import { completionContext, FLAG_VALUES, inComment, ROLE_VALUES, semanticKeyDoc, semanticKeysFor, statusValuesFor, STYLE_VALUES, type SemanticKey } from "./semantics";
 
 const K = vscode.CompletionItemKind;
 
@@ -36,6 +36,7 @@ export function registerCompletion(): vscode.Disposable {
           return item;
         });
       }
+      if (inComment(text)) return undefined;
       if (/\brouting\s*:\s*[a-z]*$/i.test(text)) return values(ROUTING_VALUES);
       const ctx = completionContext(text);
       if (ctx?.kind === "value") {
